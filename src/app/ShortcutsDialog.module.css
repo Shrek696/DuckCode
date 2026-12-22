@@ -13,16 +13,17 @@
 }
 
 .groups section {
-  break-inside: avoid;
   margin-bottom: 22px;
 }
 
 .groups h3 {
+  break-after: avoid;
   margin-bottom: 5px;
   font-size: 14.5px;
 }
 
 .groups dl > div {
+  break-inside: avoid;
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -68,9 +68,14 @@
   padding: 18px 24px 4px;
 }
 
+.content:last-child {
+  padding-bottom: 26px;
+}
+
 .flush {
   flex: 1;
   min-height: 0;
+  margin-top: 15px;
   display: flex;
   flex-direction: column;
 }

@@ -54,13 +54,24 @@ export function CodeEditor({ group, path }: CodeEditorProps) {
       ariaLabel: 'Code',
     });
     const unregister = registerEditor(group, instance);
-    const focus = instance.onDidFocusEditorWidget(() => {
-      if (shownPath.current) focusFile(group, shownPath.current);
-    });
+    // A second editor and the next visit continue where this one was.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const rememberSoon = (): void => {
+      clearTimeout(timer);
+      timer = setTimeout(() => remember(instance, group, shownPath.current), 250);
+    };
+    const listeners = [
+      instance.onDidFocusEditorWidget(() => {
+        if (shownPath.current) focusFile(group, shownPath.current);
+      }),
+      instance.onDidScrollChange(rememberSoon),
+      instance.onDidChangeCursorSelection(rememberSoon),
+    ];
     setEditor(instance);
     return () => {
+      clearTimeout(timer);
       remember(instance, group, shownPath.current);
-      focus.dispose();
+      for (const listener of listeners) listener.dispose();
       unregister();
       instance.setModel(null);
       instance.dispose();
