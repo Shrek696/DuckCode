@@ -6,10 +6,12 @@
   position: relative;
   height: 100%;
   display: grid;
-  grid-template-rows: minmax(330px, 52fr) minmax(360px, 48fr);
+  /* Grows with the window, but never cuts anything off. */
+  grid-template-rows: minmax(max-content, 52fr) minmax(max-content, 48fr);
   overflow: hidden auto;
   background: var(--frame);
-  --content: min(1180px, calc(100vw - 2 * clamp(24px, 5vw, 72px)));
+  --content: min(1240px, calc(100vw - 2 * clamp(24px, 5vw, 72px)));
+  --duck: 336px;
 }
 
 .above {
@@ -55,7 +57,7 @@
   flex: 1;
   width: var(--content);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 356px;
+  grid-template-columns: minmax(0, 1fr) calc(var(--duck) + 10px);
   gap: var(--space-5);
 }
 
@@ -66,7 +68,7 @@
 
 .pitch h1 {
   max-width: 11.5em;
-  font-size: clamp(38px, 5vw, 66px);
+  font-size: clamp(38px, 4.7vw, 80px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.038em;
@@ -99,7 +101,9 @@
 .duck {
   position: relative;
   z-index: 2;
-  margin-bottom: -26px;
+  width: var(--duck);
+  height: auto;
+  margin-bottom: calc(var(--duck) * -0.077);
   transform-origin: 50% 90%;
   animation: surface 1250ms linear 420ms both;
 }
@@ -137,25 +141,37 @@
 
 /* Two straight lines and the rings between them, centred on the duck. */
 .surface {
-  --duck: 336px;
   position: absolute;
   z-index: 1;
   inset: -20px 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 640px calc((100% - var(--content)) / 2 + var(--duck) / 2 - 320px);
-  align-items: center;
   height: 40px;
+  /* From the right end of the 640px wide rings to the edge of the window. */
+  --rest: calc((100% - var(--content)) / 2 + var(--duck) / 2 - 320px);
   overflow: hidden;
   pointer-events: none;
   animation: draw 900ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 .surface i {
+  position: absolute;
+  top: 19px;
   height: 2px;
   background: var(--mark);
 }
 
+.surface i:first-child {
+  left: 0;
+  right: calc(var(--rest) + 640px);
+}
+
+.surface i:last-child {
+  right: 0;
+  width: max(0px, var(--rest));
+}
+
 .surface svg {
+  position: absolute;
+  right: var(--rest);
   fill: none;
   stroke: var(--mark);
   stroke-width: 2;
@@ -354,18 +370,21 @@
   pointer-events: none;
 }
 
-@media (max-width: 1080px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr) 250px;
+@media (min-width: 1700px) and (min-height: 960px) {
+  .page {
+    --content: 1400px;
+    --duck: 430px;
   }
+}
 
-  .duck {
-    width: 240px;
-    margin-bottom: -18px;
-  }
-
-  .surface {
+@media (max-width: 1180px) {
+  .page {
     --duck: 240px;
+  }
+
+  .actions button {
+    padding: 0 13px;
+    font-size: 14.5px;
   }
 
   .open {
@@ -398,13 +417,12 @@
 }
 
 @media (max-height: 760px) {
-  .duck {
-    width: 260px;
-    margin-bottom: -20px;
+  .page {
+    --duck: 240px;
   }
 
-  .surface {
-    --duck: 260px;
+  .pitch h1 {
+    font-size: clamp(36px, 4.4vw, 54px);
   }
 
   .columns {

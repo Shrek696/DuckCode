@@ -442,7 +442,7 @@ export function Explorer() {
             title="No files yet"
             actions={
               <>
-                <Button variant="primary" icon="file-plus" onClick={() => setDraft({ kind: 'file', dir: '/' })}>
+                <Button icon="file-plus" onClick={() => setDraft({ kind: 'file', dir: '/' })}>
                   New file
                 </Button>
                 <Button icon="upload" onClick={() => void importFiles('/')}>
