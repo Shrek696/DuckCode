@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getEditor, saveAll } from '../app/editor-service';
 import { startEngines } from '../app/engine';
+import { preparePalette } from '../app/open';
 import { useProject } from '../app/project';
 import { useIsRunning } from '../app/runs';
 import { Waterline } from '../brand/Waterline';
@@ -30,6 +31,7 @@ export function Workbench() {
 
   useEffect(() => {
     startEngines();
+    void preparePalette().catch(() => undefined);
     void loadWorkspace().then(() => {
       setReady(true);
       if (useWorkspace.getState().layout.groups.some((group) => group.tabs.length > 0)) void getEditor();

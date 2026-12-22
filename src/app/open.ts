@@ -21,8 +21,20 @@ export const openProjectSettings = (): Promise<void> =>
 
 export const openRecovery = (): Promise<void> => import('./RecoveryDialog').then((module) => module.open());
 
-/** "" for files, ">" for commands, ":" for a line. */
-export const openPalette = (prefix: string): Promise<void> => import('./Palette').then((module) => module.open(prefix));
+let palette: typeof import('./Palette') | null = null;
+
+export async function preparePalette(): Promise<void> {
+  palette ??= await import('./Palette');
+}
+
+/**
+ * "" for files, ">" for commands, ":" for a line. People type right after the
+ * shortcut, so once the palette has loaded it opens within the same key press.
+ */
+export async function openPalette(prefix: string): Promise<void> {
+  if (!palette) await preparePalette();
+  palette!.open(prefix);
+}
 
 export const pickTheme = (): Promise<void> => import('./Palette').then((module) => module.pickTheme());
 

@@ -13,7 +13,7 @@ export interface PickedFiles {
 
 interface Candidate {
   path: string;
-  file: File;
+  file: Pick<File, 'size' | 'arrayBuffer'>;
 }
 
 /** Folders that are generated or huge and never what someone wants to edit. */
@@ -54,15 +54,18 @@ export function hasFiles(data: DataTransfer | null): boolean {
 
 async function walk(entry: FileSystemEntry): Promise<Candidate[]> {
   if (entry.isFile) {
-    const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject));
-    return [{ path: entry.fullPath.replace(/^\//, ''), file }];
+    const path = entry.fullPath.replace(/^\//, '');
+    return new Promise((resolve) => {
+      const unreadable = { path, file: { size: 0, arrayBuffer: () => Promise.reject(new Error('unreadable')) } };
+      (entry as FileSystemFileEntry).file((file) => resolve([{ path, file }]), () => resolve([unreadable]));
+    });
   }
   if (SKIPPED_FOLDERS.has(entry.name)) return [];
   const reader = (entry as FileSystemDirectoryEntry).createReader();
   const found: Candidate[] = [];
   // Browsers hand out at most 100 entries per call.
   for (;;) {
-    const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => reader.readEntries(resolve, reject));
+    const batch = await new Promise<FileSystemEntry[]>((resolve) => reader.readEntries(resolve, () => resolve([])));
     if (batch.length === 0) return found;
     for (const child of batch) found.push(...(await walk(child)));
     if (found.length > FS_LIMITS.maxFiles) return found;
@@ -83,7 +86,12 @@ async function read(candidates: Candidate[]): Promise<PickedFiles> {
     else if (file.size > FS_LIMITS.maxFileBytes) skipped.push({ name: path, reason: 'Larger than 64 MB.' });
     else if (files.length >= FS_LIMITS.maxFiles) skipped.push({ name: path, reason: 'More files than a project can hold.' });
     else if ((total += file.size) > FS_LIMITS.maxProjectBytes) skipped.push({ name: path, reason: 'The project would be larger than 512 MB.' });
-    else files.push({ path: safe.path, content: new Uint8Array(await file.arrayBuffer()) });
+    else {
+      // Locked files, files that are only online and very long paths on Windows.
+      const content = await file.arrayBuffer().catch(() => null);
+      if (content) files.push({ path: safe.path, content: new Uint8Array(content) });
+      else skipped.push({ name: path, reason: 'The browser wasn’t allowed to read it.' });
+    }
   }
   const tops = new Set(files.map((file) => file.path.split('/')[1]));
   const inFolder = files.length > 0 && tops.size === 1 && files.every((file) => file.path.split('/').length > 2);

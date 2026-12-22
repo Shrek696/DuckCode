@@ -20,6 +20,7 @@ import { PATHS_TYPE } from './Explorer';
 import { FileView } from './FileView';
 import { MAX_GROUPS, type Group, type Tab } from './layout-model';
 import {
+  focusEditor,
   focusFile,
   keepFile,
   moveFileTab,
@@ -321,6 +322,7 @@ function TabButton({ tab, group, folder, active, dirty, problem, insert, onDragO
         if (event.button === 0) focusFile(group, tab.path);
         if (event.button === 1) event.preventDefault();
       }}
+      onClick={focusEditor}
       onAuxClick={(event) => event.button === 1 && close()}
       onDoubleClick={() => keepFile(tab.path)}
       onContextMenu={(event) => {

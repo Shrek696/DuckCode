@@ -268,10 +268,21 @@ export function openFile(path: string, options: OpenFileOptions = {}): void {
   });
 }
 
+/** Puts the cursor into the active editor, now or as soon as it is on screen. */
+export function focusEditor(): void {
+  const { layout } = useWorkspace.getState();
+  const path = model.activePath(layout);
+  if (path) useReveal.setState({ [layout.activeGroup]: { path, location: undefined, focus: true, at: performance.now() } });
+}
+
+export function splitEditor(path?: string, from?: string): void {
+  changeLayout((layout) => model.splitGroup(layout, path, from));
+  focusEditor();
+}
+
 export const activeFile = (): string | null => model.activePath(useWorkspace.getState().layout);
 export const keepFile = (path: string): void => changeLayout((layout) => model.keepTab(layout, path));
 export const focusFile = (group: string, path: string): void => changeLayout((layout) => model.focusTab(layout, group, path));
-export const splitEditor = (path?: string, from?: string): void => changeLayout((layout) => model.splitGroup(layout, path, from));
 export const moveFileTab = (path: string, from: string, to: string, index?: number): void =>
   changeLayout((layout) => model.moveTab(layout, path, from, to, index));
 export const nextFile = (step: 1 | -1): void => changeLayout((layout) => model.cycleTab(layout, step));
@@ -282,6 +293,7 @@ const closed: string[] = [];
 export function closeTabsNow(group: string, paths: string[]): void {
   closed.push(...paths);
   changeLayout((layout) => model.closeTabs(layout, group, paths));
+  focusEditor();
 }
 
 export function reopenFile(): void {
