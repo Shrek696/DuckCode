@@ -6,6 +6,8 @@
  * browsers. docs/SECURITY.md explains what they do and don't guarantee.
  */
 
+import { SITE_ORIGIN } from '../preview/site.ts';
+
 export const SANDBOX_PAGES = ['runner', 'runner-net', 'preview', 'preview-net'] as const;
 export type SandboxPage = (typeof SANDBOX_PAGES)[number];
 
@@ -60,7 +62,8 @@ const PREVIEW_POLICY: Policy = {
   'worker-src': ['blob:', 'data:'],
   'frame-src': ["'none'"],
   'object-src': ["'none'"],
-  'base-uri': ["'none'"],
+  // Not an address that exists: it only lets pages resolve relative addresses.
+  'base-uri': [SITE_ORIGIN],
   'form-action': ["'none'"],
 };
 

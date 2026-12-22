@@ -3,6 +3,7 @@ import * as pip from '../../src/runtime/pip';
 import type { RunEvent, RunRequest, RunResult } from '../../src/runtime/types';
 import type { FileContent, FileSnapshot } from '../../src/shared/types';
 import { MemoryFs } from '../../src/vfs/memory-fs';
+import { preview } from './preview';
 
 /**
  * A page without any interface that exposes the engine room to the browser
@@ -66,7 +67,7 @@ async function run(
   };
 }
 
-const harness = { manager, run, snapshot, pip };
+const harness = { manager, run, snapshot, pip, preview };
 export type Harness = typeof harness;
 
 declare global {
