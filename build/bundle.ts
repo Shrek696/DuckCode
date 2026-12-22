@@ -39,6 +39,8 @@ async function build(entry: string, minify: boolean): Promise<Bundle> {
   const input = await rolldown({
     input: entry,
     platform: 'browser',
+    // Libraries that also run in Node.js. Those branches are never reached here.
+    external: /^node:/,
     moduleTypes: { '.py': 'text' },
     transform: { target: 'es2023' },
     logLevel: 'warn',

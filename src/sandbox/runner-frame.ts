@@ -1,10 +1,10 @@
 import type {
   ConnectMessage,
+  EngineSpec,
   HostCommand,
   HostEvent,
   ProgramCommand,
   ProgramMessage,
-  StandbyPolicy,
 } from './protocol';
 import { PROTOCOL_VERSION } from './protocol';
 import { parseHostEvent, parseProgramMessage } from './validate';
@@ -76,9 +76,9 @@ export class RunnerFrame {
     return this.#engines.has(id);
   }
 
-  addEngine(id: string, source: string, assets: string[], standby: StandbyPolicy): void {
-    this.#engines.add(id);
-    this.#send({ type: 'engine', id, source, assets, standby });
+  addEngine(spec: EngineSpec): void {
+    this.#engines.add(spec.id);
+    this.#send({ type: 'engine', ...spec });
   }
 
   start(engine: string, config: unknown, outputLimit: number, listener: ProgramListener): RunningProgram {

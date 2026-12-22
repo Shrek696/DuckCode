@@ -1,7 +1,7 @@
 import assets from 'virtual:runtime-assets';
-import { assetSource } from './asset-source';
-import type { AssetSource } from './assets';
+import { assetSource, type RuntimeFile } from './asset-source';
 import type { LanguageEngine } from './engine';
+import { PACKAGES_URL } from './packages-url';
 import type { RuntimeDescriptor, RuntimeId } from './types';
 
 /**
@@ -10,20 +10,23 @@ import type { RuntimeDescriptor, RuntimeId } from './types';
  */
 export interface CatalogEntry {
   descriptor: RuntimeDescriptor;
-  assets: AssetSource[];
+  assets: RuntimeFile[];
+  /** Where further files come from that are only loaded on demand. */
+  extras?: string;
   /** Imported when the language is used for the first time. */
   engine: () => Promise<{ engine: LanguageEngine }>;
 }
 
-const files = (...ids: string[]): AssetSource[] => ids.map((id) => assetSource(assets[id]!));
+const files = (...ids: string[]): RuntimeFile[] => ids.map((id) => assetSource(assets[id]!));
 
 function define(
   descriptor: Omit<RuntimeDescriptor, 'downloadBytes' | 'availability'>,
-  runtimeFiles: AssetSource[],
+  runtimeFiles: RuntimeFile[],
   engine: CatalogEntry['engine'],
+  extras?: string,
 ): CatalogEntry {
   const downloadBytes = runtimeFiles.reduce((sum, file) => sum + file.bytes, 0);
-  return { descriptor: { ...descriptor, downloadBytes, availability: availability() }, assets: runtimeFiles, engine };
+  return { descriptor: { ...descriptor, downloadBytes, availability: availability() }, assets: runtimeFiles, engine, extras };
 }
 
 function availability(): RuntimeDescriptor['availability'] {
@@ -31,6 +34,9 @@ function availability(): RuntimeDescriptor['availability'] {
   if (typeof Worker !== 'function') return { ok: false, reason: 'This browser does not support web workers.' };
   return { ok: true };
 }
+
+/** Lets a program wait for the user while the rest of the browser goes on. */
+const canPause = typeof WebAssembly === 'object' && 'Suspending' in WebAssembly;
 
 const javascript = () => import('./engines/javascript');
 const SCRIPT_LIMITS = [
@@ -74,6 +80,28 @@ export function createCatalog(): Map<RuntimeId, CatalogEntry> {
       },
       files('esbuild.wasm'),
       javascript,
+    ),
+    define(
+      {
+        id: 'python',
+        name: 'Python',
+        engine: 'CPython 3.14 on WebAssembly (Pyodide)',
+        extensions: ['.py', '.pyw'],
+        languageIds: ['python'],
+        command: 'python',
+        stdin: canPause ? 'live' : 'upfront',
+        repl: canPause,
+        packages: true,
+        debugger: false,
+        limitations: [
+          'Packages come from the Pyodide collection, about 300 of them. Others can’t be installed.',
+          'No threads, no subprocesses, no desktop windows such as tkinter or turtle.',
+          'Inside Python the project is at /project.',
+        ],
+      },
+      files('pyodide.asm.wasm', 'pyodide.asm.mjs', 'python_stdlib.zip', 'pyodide-lock.json'),
+      () => import('./engines/python'),
+      PACKAGES_URL,
     ),
   ];
   return new Map(entries.map((entry) => [entry.descriptor.id, entry]));

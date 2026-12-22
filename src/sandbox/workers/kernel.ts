@@ -1,5 +1,5 @@
 import type { RunEvent } from '../../runtime/types';
-import type { BootFailure, EngineAsset, ProgramCommand, WorkerCommand } from '../protocol';
+import type { EngineAssets, ProgramCommand, WorkerCommand, WorkerReport } from '../protocol';
 import { Outbox } from './outbox';
 import { StdinQueue } from './stdin';
 
@@ -30,14 +30,16 @@ export interface Program {
 }
 
 export interface EngineWorker<Config extends BaseConfig> {
-  boot?(assets: Record<string, EngineAsset>): Promise<void> | void;
+  /** Makes the asset announced as `builds`. No program ever runs in that worker. */
+  build?(assets: EngineAssets): Promise<ArrayBuffer>;
+  boot?(assets: EngineAssets): Promise<void> | void;
   /** Runs the program and returns its exit code. */
   run(program: Program, config: Config): Promise<number>;
 }
 
 interface WorkerScope {
   onmessage: ((event: MessageEvent<WorkerCommand>) => void) | null;
-  postMessage(message: BootFailure): void;
+  postMessage(message: WorkerReport, transfer?: Transferable[]): void;
 }
 
 const scope = self as unknown as WorkerScope;
@@ -45,20 +47,27 @@ const scope = self as unknown as WorkerScope;
 export function serveEngine<Config extends BaseConfig>(engine: EngineWorker<Config>): void {
   // Programs share this global scope. Keep our own copy before they can touch it.
   const toHost = scope.postMessage.bind(scope);
+  const failed = (error: unknown): void => toHost({ type: 'failed', message: describe(error) });
   let booted: Promise<void> | undefined;
 
   scope.onmessage = ({ data, ports }) => {
-    if (data.type === 'boot') {
-      booted = Promise.resolve(engine.boot?.(data.assets));
-      booted.catch((error: unknown) => toHost({ type: 'boot-failed', message: describe(error) }));
-      return;
+    switch (data.type) {
+      case 'build':
+        engine.build!(data.assets).then((bytes) => toHost({ type: 'built', bytes }, [bytes]), failed);
+        return;
+      case 'boot':
+        booted = Promise.resolve(engine.boot?.(data.assets));
+        booted.catch(failed);
+        return;
+      case 'start': {
+        scope.onmessage = null;
+        const port = ports[0]!;
+        booted?.then(() => {
+          sealScope();
+          return runProgram(engine, port, data.config as Config, data.outputLimit);
+        }).catch(() => undefined);
+      }
     }
-    scope.onmessage = null;
-    const port = ports[0]!;
-    booted?.then(() => {
-      sealScope();
-      return runProgram(engine, port, data.config as Config, data.outputLimit);
-    }).catch(() => undefined);
   };
 }
 

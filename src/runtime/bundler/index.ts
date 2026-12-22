@@ -1,6 +1,6 @@
 import assets from 'virtual:runtime-assets';
 import type { FileSnapshot } from '../../shared/types';
-import { AssetStore, type AssetSource, type LoadOptions } from '../assets';
+import type { AssetStore, LoadOptions } from '../assets';
 import { assetSource } from '../asset-source';
 import { SharedTask } from '../shared-task';
 import { extname } from '../../vfs/paths';
@@ -18,7 +18,7 @@ import type {
  * The app's handle on the bundler. The runner uses it to bundle programs and the
  * preview to translate TypeScript and JSX. One worker serves both.
  */
-export const BUNDLER_ASSET: AssetSource = assetSource(assets['esbuild.wasm']!);
+const BUNDLER_ASSET = assetSource(assets['esbuild.wasm']!);
 
 /** Files the bundler can make sense of. Everything else stays where it is. */
 const SOURCE_EXTENSIONS = new Set(

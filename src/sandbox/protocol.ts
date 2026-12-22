@@ -35,11 +35,24 @@ export type StandbyPolicy =
   /** Never start one in advance. */
   | 'none';
 
+export interface EngineSpec {
+  id: string;
+  /** The worker script. */
+  source: string;
+  /** Ids of the assets the worker is started with. */
+  assets: string[];
+  /**
+   * Id of one more asset, which the engine makes from the others in a worker of
+   * its own: a memory snapshot, for example, that makes every start faster.
+   */
+  builds?: string;
+  standby: StandbyPolicy;
+}
+
 export type HostCommand =
   /** Bytes an engine needs. `compile` turns them into a WebAssembly.Module once. */
   | { type: 'asset'; id: string; bytes: ArrayBuffer; compile: boolean }
-  /** The worker script of an engine and the assets it is started with. */
-  | { type: 'engine'; id: string; source: string; assets: string[]; standby: StandbyPolicy }
+  | ({ type: 'engine' } & EngineSpec)
   /** Hands a worker the run's configuration. Comes with the program's port. */
   | { type: 'start'; run: number; engine: string; config: unknown; outputLimit: number }
   | { type: 'kill'; run: number }
@@ -75,16 +88,19 @@ export type ProgramCommand =
 
 export type EngineAsset = ArrayBuffer | WebAssembly.Module;
 
+/** By id. What the engine builds itself is missing when that didn't work. */
+export type EngineAssets = Record<string, EngineAsset | undefined>;
+
 export type WorkerCommand =
-  | { type: 'boot'; assets: Record<string, EngineAsset> }
+  /** Make the asset the engine builds. The worker is thrown away afterwards. */
+  | { type: 'build'; assets: EngineAssets }
+  /** Get ready for a program. */
+  | { type: 'boot'; assets: EngineAssets }
   /** Comes with the program's port. */
   | { type: 'start'; config: unknown; outputLimit: number };
 
-/** The only thing a worker may tell the page directly. */
-export interface BootFailure {
-  type: 'boot-failed';
-  message: string;
-}
+/** The only things a worker may tell the page directly. Programs can't. */
+export type WorkerReport = { type: 'built'; bytes: ArrayBuffer } | { type: 'failed'; message: string };
 
 /** To the relay worker, with two ports: the program's and the app's. */
 export interface RelayLink {

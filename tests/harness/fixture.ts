@@ -1,6 +1,6 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { test as base, type Page } from '@playwright/test';
+import { test as base, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import type { RunOutcome, SimpleRequest } from './main';
 
 export const HARNESS_URL = `http://localhost:${process.env.HARNESS_PORT ?? 4183}`;
@@ -26,12 +26,9 @@ interface WorkerFixtures {
 export const test = base.extend<object, WorkerFixtures>({
   harness: [
     async ({ browser }, use) => {
-      const context = await browser.newContext({ baseURL: HARNESS_URL });
-      const page = await context.newPage();
-      await page.goto('/');
-      await page.waitForFunction(() => 'harness' in window);
+      const page = await openHarness(browser);
       await use(page);
-      await context.close();
+      await page.context().close();
     },
     { scope: 'worker' },
   ],
@@ -65,5 +62,15 @@ export const test = base.extend<object, WorkerFixtures>({
     { scope: 'worker' },
   ],
 });
+
+/** A harness page with storage of its own. `prepare` runs before it loads. */
+export async function openHarness(browser: Browser, prepare?: (context: BrowserContext) => Promise<unknown>): Promise<Page> {
+  const context = await browser.newContext({ baseURL: HARNESS_URL });
+  await prepare?.(context);
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.waitForFunction(() => 'harness' in window);
+  return page;
+}
 
 export { expect } from '@playwright/test';

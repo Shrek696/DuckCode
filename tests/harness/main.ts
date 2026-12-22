@@ -1,6 +1,7 @@
 import { createRuntimeManager } from '../../src/runtime';
 import type { RunEvent, RunRequest, RunResult } from '../../src/runtime/types';
 import type { FileContent, FileSnapshot } from '../../src/shared/types';
+import { MemoryFs } from '../../src/vfs/memory-fs';
 
 /**
  * A page without any interface that exposes the engine room to the browser
@@ -15,6 +16,8 @@ export interface RunOutcome {
   stderr: string;
   /** Text of all console events, one per line. */
   console: string;
+  /** The project afterwards. Bytes as a list of numbers. */
+  files: Record<string, string | number[]>;
 }
 
 export type SimpleRequest = Omit<RunRequest, 'files'> & { files: Record<string, FileContent> };
@@ -31,11 +34,13 @@ async function run(
   request: SimpleRequest,
   { stopAfterMs, input = [] }: { stopAfterMs?: number; input?: string[] } = {},
 ): Promise<RunOutcome> {
-  const handle = manager.run({ ...request, files: snapshot(request.files) });
+  const project = new MemoryFs('test', snapshot(request.files));
+  const handle = manager.run({ ...request, files: project.snapshot() });
   const events: RunEvent[] = [];
   const answers = [...input];
   handle.on((event) => {
     events.push(event);
+    if (event.type === 'files') project.applyChanges(event.changes);
     if (event.type === 'stdin-request') {
       const answer = answers.shift();
       if (answer === undefined) handle.closeStdin();
@@ -54,6 +59,9 @@ async function run(
     stdout: text('stdout'),
     stderr: text('stderr'),
     console: events.flatMap((event) => (event.type === 'console' ? [event.text] : [])).join('\n'),
+    files: Object.fromEntries(
+      project.snapshot().files.map(({ path, content }) => [path, typeof content === 'string' ? content : [...content]]),
+    ),
   };
 }
 

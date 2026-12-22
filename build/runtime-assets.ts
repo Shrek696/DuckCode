@@ -7,11 +7,23 @@ import type { Plugin } from 'vite';
 
 const MODULE_ID = 'virtual:runtime-assets';
 const PREFIX = 'runtimes/';
-const nodeModules = fileURLToPath(new URL('../node_modules/', import.meta.url));
+const root = fileURLToPath(new URL('../', import.meta.url));
 
-/** npm package → the files of it that a runtime needs, as asset id → path. */
+/**
+ * npm package → the files a runtime needs, as asset id → path. Paths that start
+ * with a slash are files of this repository.
+ */
 const PACKAGES: Record<string, Record<string, string>> = {
   'esbuild-wasm': { 'esbuild.wasm': 'esbuild.wasm' },
+  pyodide: {
+    'pyodide.asm.wasm': 'pyodide.asm.wasm',
+    'pyodide.asm.mjs': 'pyodide.asm.mjs',
+    'python_stdlib.zip': 'python_stdlib.zip',
+    // Pyodide publishes its packages twice. This list, with the hashes, belongs
+    // to the variant with precompiled modules, which import three times faster.
+    // It comes from https://cdn.jsdelivr.net/pyodide/v<version>/pyc/pyodide-lock.json
+    'pyodide-lock.json': '/build/pyodide-packages.json',
+  },
 };
 
 interface Asset {
@@ -23,14 +35,13 @@ interface Asset {
 
 function listAssets(): Asset[] {
   return Object.entries(PACKAGES).flatMap(([name, files]) => {
-    const manifest = JSON.parse(readFileSync(join(nodeModules, name, 'package.json'), 'utf8')) as {
-      version: string;
-    };
+    const source = join(root, 'node_modules', name);
+    const manifest = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8')) as { version: string };
     const folder = `${name.replace(/^@/, '').replace('/', '-')}-${manifest.version}`;
     return Object.entries(files).map(([id, path]) => ({
       id,
       url: `${PREFIX}${folder}/${id}`,
-      file: join(nodeModules, name, path),
+      file: join(path.startsWith('/') ? root : source, path),
     }));
   });
 }

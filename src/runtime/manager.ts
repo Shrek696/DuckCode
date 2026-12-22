@@ -39,7 +39,7 @@ export class DuckRuntimeManager implements RuntimeManager {
     };
     this.sql = createSql(this.#services);
     for (const id of this.#catalog.keys()) this.#statuses.set(id, { id, state: 'not-loaded', cached: false });
-    void this.#checkCache();
+    void this.#dropOldFiles().then(() => this.#checkCache());
   }
 
   descriptors(): RuntimeDescriptor[] {
@@ -115,7 +115,9 @@ export class DuckRuntimeManager implements RuntimeManager {
   }
 
   async evict(id: RuntimeId): Promise<void> {
-    await this.#store.evict(this.#entry(id).assets);
+    const { assets, extras } = this.#entry(id);
+    const urls = new Set(assets.map(({ url }) => url));
+    await this.#store.evict((url) => urls.has(url) || (extras !== undefined && url.startsWith(extras)));
     await this.#checkCache();
   }
 
@@ -167,7 +169,7 @@ export class DuckRuntimeManager implements RuntimeManager {
         if (!network && !announced) return;
         const now = performance.now();
         if (!announced) run.phase('downloading', label);
-        else if (now - last < PROGRESS_INTERVAL_MS && loaded < total) return;
+        else if (now - last < PROGRESS_INTERVAL_MS && loaded !== total) return;
         announced = true;
         last = now;
         run.emit({ type: 'progress', label, loaded, total });
@@ -175,6 +177,14 @@ export class DuckRuntimeManager implements RuntimeManager {
         if (loaded === total) this.#update(runtime, { state: 'starting', progress: undefined });
       },
     };
+  }
+
+  /** Files of earlier versions of DuckCode, which nothing refers to any more. */
+  async #dropOldFiles(): Promise<void> {
+    const entries = [...this.#catalog.values()];
+    const urls = new Set(entries.flatMap(({ assets }) => assets.map(({ url }) => url)));
+    const extras = entries.flatMap((entry) => entry.extras ?? []);
+    await this.#store.evict((url) => !urls.has(url) && !extras.some((prefix) => url.startsWith(prefix)));
   }
 
   /** Runtimes share files, so one download or eviction can change several. */

@@ -12,13 +12,14 @@ export const CACHE_NAME = 'duckcode-runtimes-v1';
 export interface AssetSource {
   /** Absolute. Doubles as the cache key, so it has to contain a version. */
   url: string;
-  bytes: number;
+  /** Null when only the hash is known in advance. */
+  bytes: number | null;
   sha256: string;
 }
 
 export interface LoadOptions {
   /** `network` is false for files that came out of the local cache. */
-  onProgress?: (loaded: number, total: number, network: boolean) => void;
+  onProgress?: (loaded: number, total: number | null, network: boolean) => void;
   signal?: AbortSignal;
 }
 
@@ -41,8 +42,8 @@ export class AssetStore {
     const hit = await cache?.match(source.url);
     if (hit) {
       const bytes = new Uint8Array(await hit.arrayBuffer());
-      if (bytes.byteLength === source.bytes) {
-        options.onProgress?.(source.bytes, source.bytes, false);
+      if (bytes.byteLength === (source.bytes ?? bytes.byteLength)) {
+        options.onProgress?.(bytes.byteLength, bytes.byteLength, false);
         return bytes;
       }
       await cache!.delete(source.url);
@@ -59,7 +60,7 @@ export class AssetStore {
 
   /** Fills the cache without handing out the bytes. Joins a running download. */
   async prefetch(source: AssetSource, options: LoadOptions = {}): Promise<void> {
-    if (await this.isCached([source])) return options.onProgress?.(source.bytes, source.bytes, false);
+    if (await this.isCached([source])) return options.onProgress?.(source.bytes ?? 0, source.bytes, false);
     let loading = this.#loading.get(source.url);
     if (!loading) {
       loading = this.load(source, options).finally(() => this.#loading.delete(source.url));
@@ -75,18 +76,13 @@ export class AssetStore {
     return hits.every((hit) => hit !== undefined);
   }
 
-  async evict(sources: readonly AssetSource[]): Promise<void> {
+  /** Deletes the cached files whose address matches. */
+  async evict(matches: (url: string) => boolean): Promise<void> {
     const cache = await openCache();
-    await Promise.all(sources.map((source) => cache?.delete(source.url)));
+    const requests = ((await cache?.keys()) ?? []).filter(({ url }) => matches(url));
+    if (requests.length === 0) return;
+    await Promise.all(requests.map((request) => cache!.delete(request)));
     this.#onChange();
-  }
-
-  /** Drops files of earlier versions that nothing refers to any more. */
-  async prune(isCurrent: (url: string) => boolean): Promise<void> {
-    const cache = await openCache();
-    for (const request of (await cache?.keys()) ?? []) {
-      if (!isCurrent(request.url)) await cache!.delete(request);
-    }
   }
 }
 
@@ -99,8 +95,12 @@ async function openCache(): Promise<Cache | null> {
   }
 }
 
+/** More than any file DuckCode asks for. Stops a host that never stops sending. */
+const MAX_BYTES = 256 * 1024 * 1024;
+
 async function download(source: AssetSource, { onProgress, signal }: LoadOptions): Promise<Uint8Array<ArrayBuffer>> {
   const name = source.url.slice(source.url.lastIndexOf('/') + 1);
+  const limit = source.bytes ?? MAX_BYTES;
   let response: Response;
   onProgress?.(0, source.bytes, true);
   try {
@@ -115,19 +115,19 @@ async function download(source: AssetSource, { onProgress, signal }: LoadOptions
 
   const damaged = (): AssetError =>
     new AssetError(`${name} arrived damaged and was not used. Try again, or check the files of this DuckCode installation.`);
-  const bytes = new Uint8Array(source.bytes);
+  const chunks: Uint8Array[] = [];
   let loaded = 0;
   try {
     const reader = response.body.getReader();
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (loaded + value.byteLength > bytes.byteLength) {
+      loaded += value.byteLength;
+      if (loaded > limit) {
         void reader.cancel();
         throw damaged();
       }
-      bytes.set(value, loaded);
-      loaded += value.byteLength;
+      chunks.push(value);
       onProgress?.(loaded, source.bytes, true);
     }
   } catch (error) {
@@ -135,6 +135,12 @@ async function download(source: AssetSource, { onProgress, signal }: LoadOptions
     if (error instanceof AssetError) throw error;
     throw new AssetError(`The download of ${name} was interrupted. Try again.`, { cause: error });
   }
-  if (loaded !== source.bytes || (await sha256(bytes)) !== source.sha256) throw damaged();
+  const bytes = new Uint8Array(loaded);
+  let offset = 0;
+  for (const chunk of chunks.splice(0)) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  if (loaded !== (source.bytes ?? loaded) || (await sha256(bytes)) !== source.sha256) throw damaged();
   return bytes;
 }

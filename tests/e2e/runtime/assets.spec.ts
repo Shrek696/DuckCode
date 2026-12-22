@@ -1,19 +1,10 @@
-import type { Page } from '@playwright/test';
-import { expect, HARNESS_URL, test } from '../../harness/fixture';
+import { expect, HARNESS_URL, openHarness, test } from '../../harness/fixture';
 
 /** Downloading, caching and removing runtimes. Every test starts with an empty cache. */
-async function open(browser: import('@playwright/test').Browser): Promise<Page> {
-  const context = await browser.newContext({ baseURL: HARNESS_URL });
-  const page = await context.newPage();
-  await page.goto('/');
-  await page.waitForFunction(() => 'harness' in window);
-  return page;
-}
-
 const hello = { runtime: 'javascript' as const, entry: '/a.js', files: { '/a.js': 'console.log("hi")' } };
 
 test('nothing is downloaded before it is needed, and once is enough', async ({ browser, browserName }) => {
-  const page = await open(browser);
+  const page = await openHarness(browser);
   const requests: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/runtimes/')) requests.push(request.url());
@@ -44,7 +35,7 @@ test('nothing is downloaded before it is needed, and once is enough', async ({ b
 });
 
 test('download() and evict() do what status() says', async ({ browser }) => {
-  const page = await open(browser);
+  const page = await openHarness(browser);
   const states = await page.evaluate(async () => {
     const { manager } = window.harness;
     const seen: string[] = [];
@@ -64,7 +55,7 @@ test('download() and evict() do what status() says', async ({ browser }) => {
 });
 
 test('a download can be cancelled', async ({ browser }) => {
-  const page = await open(browser);
+  const page = await openHarness(browser);
   const outcome = await page.evaluate(async () => {
     const { manager } = window.harness;
     const abort = new AbortController();
@@ -77,12 +68,12 @@ test('a download can be cancelled', async ({ browser }) => {
 });
 
 for (const [problem, respond, message] of [
-  ['missing', { status: 404, body: 'Not found' }, 'esbuild.wasm couldn’t be downloaded: localhost:4183 answered with 404.'],
+  ['missing', { status: 404, body: 'Not found' }, `esbuild.wasm couldn’t be downloaded: ${new URL(HARNESS_URL).host} answered with 404.`],
   ['a web page instead', { status: 200, contentType: 'text/html', body: '<!doctype html>' }, 'esbuild.wasm arrived damaged and was not used.'],
   ['unreachable', 'abort', 'esbuild.wasm couldn’t be downloaded. Check your connection and try again.'],
 ] as const) {
   test(`a runtime file that is ${problem} is reported, and the next try works`, async ({ browser }) => {
-    const page = await open(browser);
+    const page = await openHarness(browser);
     await page.route('**/esbuild.wasm', (route) => (respond === 'abort' ? route.abort() : route.fulfill(respond)));
     const failed = await page.evaluate((request) => window.harness.run(request), hello);
     expect(failed.result).toMatchObject({ exitCode: 126, reason: 'unavailable' });
@@ -96,7 +87,7 @@ for (const [problem, respond, message] of [
 }
 
 test('a file of the right size with wrong content is refused', async ({ browser }) => {
-  const page = await open(browser);
+  const page = await openHarness(browser);
   await page.route('**/esbuild.wasm', async (route) => {
     const response = await route.fetch();
     const body = await response.body();

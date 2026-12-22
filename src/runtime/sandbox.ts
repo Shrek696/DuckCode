@@ -1,6 +1,7 @@
 import { RunnerFrame } from '../sandbox/runner-frame';
 import type { StandbyPolicy } from '../sandbox/protocol';
-import type { AssetSource, AssetStore, LoadOptions } from './assets';
+import type { RuntimeFile } from './asset-source';
+import type { AssetStore, LoadOptions } from './assets';
 import { SharedTask } from './shared-task';
 
 /** What the sandbox needs to run one kind of worker. */
@@ -8,7 +9,9 @@ export interface WorkerSpec {
   id: string;
   /** The bundled worker script. Loaded on first use. */
   source: () => Promise<{ default: string }>;
-  assets: { id: string; source: AssetSource; compile?: boolean }[];
+  assets: { id: string; source: RuntimeFile; compile?: boolean }[];
+  /** See `EngineSpec.builds`. */
+  builds?: string;
   standby: StandbyPolicy;
 }
 
@@ -73,6 +76,7 @@ export class Sandbox {
       ),
     ]);
     missing.forEach(({ id, compile = false }, index) => frame.addAsset(id, files[index]!.buffer, compile));
-    frame.addEngine(spec.id, script.default, spec.assets.map(({ id }) => id), spec.standby);
+    const { id, builds, standby } = spec;
+    frame.addEngine({ id, source: script.default, assets: spec.assets.map((asset) => asset.id), builds, standby });
   }
 }

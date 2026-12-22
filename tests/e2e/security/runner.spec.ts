@@ -1,4 +1,4 @@
-import { expect, HARNESS_URL, test } from '../../harness/fixture';
+import { expect, openHarness, test } from '../../harness/fixture';
 
 /**
  * Runs hostile programs and checks that the sandbox holds. What a program can
@@ -146,8 +146,7 @@ test('messages from elsewhere on the page are ignored', async ({ harness, run })
 });
 
 test('a sandbox page refuses to work without its sandbox', async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: HARNESS_URL });
-  const page = await context.newPage();
+  const page = await openHarness(browser);
   for (const name of ['runner', 'runner-net']) {
     await page.goto(`/sandbox/${name}.html`);
     await expect(page.locator('body')).toHaveText('This page only works inside DuckCode’s sandbox.');
@@ -165,7 +164,7 @@ test('a sandbox page refuses to work without its sandbox', async ({ browser }) =
     return Promise.race([answer, new Promise((resolve) => setTimeout(resolve, 500, 'silence'))]);
   });
   expect(answered).toBe('silence');
-  await context.close();
+  await page.context().close();
 });
 
 test('a program that disappears with its page is reported', async ({ harness, run }) => {

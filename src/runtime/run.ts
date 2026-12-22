@@ -81,6 +81,11 @@ export class Run implements RunHandle {
     return this.#ended;
   }
 
+  /** The program itself is running, start-up is over. */
+  get started(): boolean {
+    return this.#startedAt !== null;
+  }
+
   on(listener: (event: RunEvent) => void): Unsubscribe {
     this.#listeners.add(listener);
     const backlog = this.#backlog;
@@ -207,6 +212,8 @@ export class Run implements RunHandle {
 
   async #respond(id: number, method: string, params: unknown, options: ProgramOptions): Promise<void> {
     const program = this.#program;
+    // Waiting for the app, for a download perhaps, isn't the program's time.
+    this.#pauseClock();
     try {
       const value = await options.onRequest?.(method, params);
       program?.send({ type: 'response', id, ok: true, value });
@@ -214,6 +221,7 @@ export class Run implements RunHandle {
       if (this.#ended) return;
       program?.send({ type: 'response', id, ok: false, value: error instanceof Error ? error.message : String(error) });
     }
+    this.#resumeClock();
   }
 
   #input(command: ProgramCommand): void {
