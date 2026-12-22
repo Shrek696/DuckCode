@@ -1,4 +1,5 @@
 import { createRuntimeManager } from '../../src/runtime';
+import * as pip from '../../src/runtime/pip';
 import type { RunEvent, RunRequest, RunResult } from '../../src/runtime/types';
 import type { FileContent, FileSnapshot } from '../../src/shared/types';
 import { MemoryFs } from '../../src/vfs/memory-fs';
@@ -65,7 +66,7 @@ async function run(
   };
 }
 
-const harness = { manager, run, snapshot };
+const harness = { manager, run, snapshot, pip };
 export type Harness = typeof harness;
 
 declare global {

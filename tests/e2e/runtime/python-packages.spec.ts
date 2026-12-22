@@ -71,6 +71,24 @@ for names in (["../../etc/passwd"], ["https://example.com/x.whl"], [1], []):
   ]);
 });
 
+test('pip lists packages and installs them in advance', async ({ browser }) => {
+  const page = await openHarness(browser);
+  const outcome = await page.evaluate(async () => {
+    const { listPackages, installPackages } = window.harness.pip;
+    const find = async (name: string) => (await listPackages()).find((entry) => entry.name === name);
+    const before = await find('python-dateutil');
+    const added = await installPackages(['Python_DateUtil']);
+    const unknown = await installPackages(['no-such-thing']).catch((error: Error) => error.message);
+    return { count: (await listPackages()).length, before, added, after: await find('python-dateutil'), unknown };
+  });
+  expect(outcome.count).toBeGreaterThan(250);
+  expect(outcome.before).toMatchObject({ installed: false });
+  expect(outcome.added.map(({ name }) => name).sort()).toEqual(['python-dateutil', 'six']);
+  expect(outcome.after).toMatchObject({ installed: true });
+  expect(outcome.unknown).toBe('“no-such-thing” is not in the Pyodide package collection.');
+  await page.context().close();
+});
+
 test('eviction removes packages as well', async ({ harness, run }) => {
   await run(py('import yaml'));
   const left = await harness.evaluate(async () => {

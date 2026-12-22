@@ -17,6 +17,8 @@ const MAX_PARALLEL = 6;
 export interface PythonPackage {
   name: string;
   version: string;
+  /** "package", "shared_library" and a few others. */
+  package_type: string;
   file_name: string;
   sha256: string;
   depends: string[];

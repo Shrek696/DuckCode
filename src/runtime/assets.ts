@@ -76,6 +76,12 @@ export class AssetStore {
     return hits.every((hit) => hit !== undefined);
   }
 
+  /** The addresses of all cached files. */
+  async cachedUrls(): Promise<Set<string>> {
+    const cache = await openCache();
+    return new Set(((await cache?.keys()) ?? []).map(({ url }) => url));
+  }
+
   /** Deletes the cached files whose address matches. */
   async evict(matches: (url: string) => boolean): Promise<void> {
     const cache = await openCache();
