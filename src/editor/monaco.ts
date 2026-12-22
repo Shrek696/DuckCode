@@ -102,6 +102,8 @@ export function configureMonaco(programGlobals: string): void {
   for (const defaults of [cssDefaults, scssDefaults, lessDefaults, jsonDefaults, htmlDefaults]) {
     defaults.setModeConfiguration(withoutFormatting(defaults.modeConfiguration));
   }
+  // Its own tokenizer would take over from the grammar and mix up the colours.
+  jsonDefaults.setModeConfiguration({ ...jsonDefaults.modeConfiguration, tokens: false });
   jsonDefaults.setDiagnosticsOptions({ validate: true, enableSchemaRequest: false, schemaValidation: 'warning' });
 
   setUpTypeScript(programGlobals);

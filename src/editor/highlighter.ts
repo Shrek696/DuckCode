@@ -21,23 +21,33 @@ type RawLanguage = IRawGrammar & { scopeName: string; injectTo?: string[] };
 const grammars = new Map<string, RawLanguage>();
 const engine = createJavaScriptRegexEngine({ forgiving: true });
 
-const registry = new Registry({
-  onigLib: {
-    createOnigScanner: (patterns: string[]) => engine.createScanner(patterns),
-    createOnigString: (text: string) => engine.createString(text),
-  } as unknown as IOnigLib,
-  theme: MARKER_THEME,
-  loadGrammar: (scope) => grammars.get(scope) ?? null,
-  getInjections: (scope) => {
-    const found: string[] = [];
-    for (const grammar of grammars.values()) {
-      if (grammar.injectTo?.some((target) => scope === target || scope.startsWith(`${target}.`))) {
-        found.push(grammar.scopeName);
+/**
+ * One registry for each language. A registry never asks twice for a grammar that
+ * was missing, and Markdown refers to dozens of them: with a shared one, the
+ * languages opened after a README would stay without colours.
+ */
+function createRegistry(): Registry {
+  return new Registry({
+    onigLib: {
+      createOnigScanner: (patterns: string[]) => engine.createScanner(patterns),
+      createOnigString: (text: string) => engine.createString(text),
+    } as unknown as IOnigLib,
+    theme: MARKER_THEME,
+    loadGrammar: (scope) => grammars.get(scope) ?? null,
+    getInjections: (scope) => {
+      const found: string[] = [];
+      for (const grammar of grammars.values()) {
+        if (grammar.injectTo?.some((target) => scope === target || scope.startsWith(`${target}.`))) {
+          found.push(grammar.scopeName);
+        }
       }
-    }
-    return found;
-  },
-});
+      return found;
+    },
+  });
+}
+
+/** The theme decides the table, so it is the same in every registry. */
+const colorMarkers = createRegistry().getColorMap();
 
 /** Which language a piece of an embedding document is written in. */
 const EMBEDDED: Record<string, string> = {
@@ -96,7 +106,7 @@ async function loadProvider(language: Language): Promise<monaco.languages.Encode
   for (const [scope, id] of Object.entries(EMBEDDED)) {
     if (scope !== language.scope) embeddedLanguages[scope] = monaco.languages.getEncodedLanguageId(id);
   }
-  const grammar = registry.loadGrammarWithConfiguration(language.scope, own, {
+  const grammar = createRegistry().loadGrammarWithConfiguration(language.scope, own, {
     embeddedLanguages,
     tokenTypes: {},
     balancedBracketSelectors: ['*'],
@@ -126,5 +136,5 @@ export function registerLanguages(): void {
 }
 
 export function applySyntaxColors(theme: Theme): void {
-  monaco.languages.setColorMap(resolveColorMap(registry.getColorMap(), theme));
+  monaco.languages.setColorMap(resolveColorMap(colorMarkers, theme));
 }

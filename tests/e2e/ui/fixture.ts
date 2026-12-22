@@ -113,6 +113,24 @@ export class Ide {
       );
   }
 
+  /** Colour of the first place where this text stands, such as "rgb(253, 226, 14)". */
+  async colorOf(text: string, group = 0): Promise<string | null> {
+    return this.editor(group)
+      .locator('.view-line')
+      .evaluateAll((lines, wanted) => {
+        for (const line of lines) {
+          const at = line.textContent!.replaceAll('\u00a0', ' ').indexOf(wanted);
+          if (at < 0) continue;
+          let seen = 0;
+          for (const token of line.querySelectorAll('span > span')) {
+            seen += token.textContent!.length;
+            if (seen > at) return getComputedStyle(token).color;
+          }
+        }
+        return null;
+      }, text);
+  }
+
   async expectText(text: string | RegExp, group = 0): Promise<void> {
     const wanted = expect.poll(async () => (await this.lines(group)).join('\n'));
     await (typeof text === 'string' ? wanted.toContain(text) : wanted.toMatch(text));
