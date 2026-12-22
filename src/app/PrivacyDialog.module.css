@@ -1,0 +1,36 @@
+.text {
+  color: var(--text-2);
+  line-height: 1.55;
+  user-select: text;
+}
+
+.text h3 {
+  margin: 20px 0 5px;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.lead {
+  font-size: var(--size-lg);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.text table {
+  width: 100%;
+  margin: 8px 0 12px;
+  border-collapse: collapse;
+}
+
+.text th {
+  padding: 5px 14px 5px 0;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.text td {
+  padding: 7px 14px 7px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}

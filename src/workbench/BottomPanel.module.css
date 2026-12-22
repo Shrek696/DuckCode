@@ -1,0 +1,89 @@
+.panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+.bar {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 6px 0 4px;
+}
+
+.tabs {
+  display: flex;
+  min-width: 0;
+}
+
+.tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+  transition: color var(--quick);
+}
+
+.tabs button:hover {
+  color: var(--text);
+}
+
+.tabs button:focus-visible {
+  outline-offset: -3px;
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--text);
+}
+
+/* Under the waterline the marks hang down, round side first. */
+.tabs button[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0 10px auto;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent-text);
+}
+
+.count {
+  min-width: 19px;
+  padding: 0 6px;
+  border-radius: 2px 2px 8px 8px;
+  background: var(--raised);
+  font-size: var(--size-xs);
+  line-height: 17px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.count[data-errors] {
+  background: var(--bad-wash);
+  color: var(--bad-text);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.terminal {
+  position: absolute;
+  inset: 2px 0 0 14px;
+  overflow: hidden;
+}

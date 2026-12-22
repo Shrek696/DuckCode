@@ -1,0 +1,111 @@
+.view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 14px 24px;
+}
+
+.scroll h3 {
+  margin: 18px 0 8px;
+  font-size: var(--size-md);
+}
+
+.scroll h3:first-child {
+  margin-top: 4px;
+}
+
+.page,
+.head {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 11px;
+}
+
+.page,
+.runtime {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.page p,
+.head p,
+.note {
+  font-size: var(--size-sm);
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.page strong,
+.head strong {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.runtime > :not(.head) {
+  margin-left: 35px;
+}
+
+.runtime > button {
+  margin-left: 27px;
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: var(--size-sm);
+  color: var(--text-2);
+}
+
+.state svg {
+  color: var(--accent-text);
+}
+
+.state[data-failed] {
+  color: var(--bad-text);
+}
+
+.details {
+  margin-top: 6px;
+  font-size: var(--size-sm);
+  color: var(--text-2);
+}
+
+.details dl {
+  display: grid;
+  gap: 1px;
+}
+
+.details dt {
+  color: var(--text-3);
+}
+
+.details dd {
+  margin-bottom: 5px;
+}
+
+.details code {
+  font-family: var(--font-code);
+}
+
+.details ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 14px;
+  list-style: disc;
+  line-height: 1.45;
+}
+
+.editing {
+  margin-top: 8px;
+  color: var(--text-2);
+}

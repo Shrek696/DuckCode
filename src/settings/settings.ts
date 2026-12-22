@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { applyTheme, getTheme, THEMES, type ThemeId } from '../design/themes';
+import { loadCodeFont } from './fonts';
 
 export const CODE_FONTS = [
   { id: 'jetbrains-mono', name: 'JetBrains Mono', family: "'JetBrains Mono Variable'" },
@@ -148,6 +149,7 @@ export function startSettingsSync(): void {
     const root = document.documentElement;
     applyTheme(getTheme(settings.theme));
     root.style.setProperty('--font-code', codeFontStack(settings.fontFamily));
+    void loadCodeFont(settings.fontFamily).catch(() => undefined);
     root.dataset.motion = prefersReducedMotion() ? 'reduced' : 'full';
   };
   apply();

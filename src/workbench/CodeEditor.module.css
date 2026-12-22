@@ -1,0 +1,25 @@
+.editor {
+  position: absolute;
+  inset: 0;
+}
+
+.breakpoint,
+.hint {
+  display: grid;
+  place-items: center;
+}
+
+/* A lens, like every other mark in DuckCode. */
+.breakpoint::before,
+.hint::before {
+  content: '';
+  width: 12px;
+  height: 11px;
+  margin: 0 auto;
+  border-radius: 2px 2px 7px 7px;
+  background: var(--warm);
+}
+
+.hint::before {
+  opacity: 0.4;
+}

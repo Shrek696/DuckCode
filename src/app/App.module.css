@@ -1,0 +1,64 @@
+.opening {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+}
+
+/* Only shows up when opening takes a moment. */
+.opening > * {
+  animation: appear var(--calm) var(--ease) 250ms both;
+}
+
+.opening svg {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -7px;
+}
+
+.opening > div {
+  position: relative;
+  width: 260px;
+  height: 14px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.broken {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--text-2);
+}
+
+.broken h1 {
+  margin-top: var(--space-3);
+  font-size: var(--size-xl);
+  color: var(--text);
+}
+
+.broken pre {
+  max-width: min(90vw, 720px);
+  max-height: 30vh;
+  overflow: auto;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lens-sm);
+  background: var(--raised);
+  color: var(--bad-text);
+  font: var(--size-sm) var(--font-code);
+  white-space: pre-wrap;
+}
+
+.broken > div {
+  display: flex;
+  gap: var(--space-2);
+}

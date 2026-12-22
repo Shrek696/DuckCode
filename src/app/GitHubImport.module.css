@@ -1,0 +1,78 @@
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.repo {
+  display: grid;
+  gap: 8px;
+  padding: 13px 15px 15px;
+  border-radius: var(--radius-lens);
+  background: var(--raised);
+  user-select: text;
+}
+
+.repo strong {
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+
+.repo p {
+  color: var(--text-2);
+}
+
+.repo dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 16px;
+}
+
+.repo dt {
+  color: var(--text-3);
+}
+
+.repo summary {
+  color: var(--warm-text);
+}
+
+.repo details ul {
+  max-height: 120px;
+  overflow-y: auto;
+  margin-top: 6px;
+  color: var(--text-3);
+  font-size: var(--size-sm);
+}
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.note {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 9px;
+  margin-top: var(--space-1);
+  font-size: var(--size-sm);
+  color: var(--text-3);
+}
+
+.note svg {
+  margin-top: 1px;
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.loading p {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.loading button {
+  justify-self: start;
+}

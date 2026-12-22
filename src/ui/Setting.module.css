@@ -1,0 +1,28 @@
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 32px;
+  padding: 13px 0;
+}
+
+.setting + .setting {
+  border-top: 1px solid var(--line);
+}
+
+.setting strong {
+  font-weight: 600;
+}
+
+.setting p {
+  max-width: 46em;
+  margin-top: 1px;
+  font-size: var(--size-sm);
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.control {
+  display: flex;
+  justify-content: flex-end;
+}

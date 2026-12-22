@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Palette</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Palette</h1>
+        <p>Pick a hue. Click a colour to copy it.</p>
+      </header>
+
+      <form id="controls">
+        <label>
+          Hue
+          <input type="range" id="hue" min="0" max="360" value="52" />
+          <output for="hue"></output>
+        </label>
+        <label>
+          Spread
+          <input type="range" id="spread" min="0" max="90" value="38" />
+          <output for="spread"></output>
+        </label>
+      </form>
+
+      <section id="swatches" aria-label="Colours"></section>
+      <p id="message" role="status"></p>
+    </main>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>

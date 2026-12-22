@@ -1,0 +1,222 @@
+.pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--tabs-height);
+  padding: 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bar [data-spinning] svg {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.address {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  margin: 0 4px;
+  padding: 0 12px;
+  border-radius: var(--radius-lens-sm);
+  background: var(--raised);
+  font-size: var(--size-sm);
+  color: var(--text-2);
+}
+
+.address span {
+  flex: 1;
+  text-align: left;
+}
+
+.address svg {
+  color: var(--text-3);
+}
+
+.address:not(:disabled):hover {
+  color: var(--text);
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage > :not(.viewport, .error, .notice) {
+  position: absolute;
+  inset: 0;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stage[data-framed] .viewport {
+  justify-content: center;
+  gap: 8px;
+  background: var(--frame);
+}
+
+.viewport > p {
+  font-size: var(--size-sm);
+  color: var(--text-3);
+}
+
+.screen {
+  overflow: hidden;
+}
+
+.stage[data-framed] .screen {
+  border-radius: 4px 4px 12px 12px;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+/* Pages without a background of their own expect to be on white. */
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+
+.frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.notice,
+.error {
+  position: absolute;
+  z-index: 2;
+  inset: auto 12px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px 14px 15px;
+  border-radius: var(--radius-lens);
+  background: var(--overlay);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line-strong);
+}
+
+.notice p {
+  flex: 1;
+  color: var(--text-2);
+}
+
+.notice strong {
+  display: block;
+  color: var(--text);
+}
+
+.error {
+  align-items: flex-start;
+  box-shadow: var(--shadow), 0 0 0 1px var(--bad);
+}
+
+.error > svg {
+  margin-top: 1px;
+  color: var(--bad-text);
+}
+
+.error > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.error strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.error p {
+  display: flex;
+  gap: 16px;
+}
+
+.error p button {
+  color: var(--glint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.console {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.console header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 29px;
+  padding-right: 6px;
+}
+
+.console header > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 11px;
+  color: var(--text-2);
+}
+
+.console header > button:first-child:focus-visible {
+  outline-offset: -2px;
+}
+
+.console header > button svg {
+  transition: transform var(--quick) var(--ease);
+}
+
+.console[data-open] header > button:first-child svg {
+  transform: rotate(90deg);
+}
+
+.console header span {
+  color: var(--text-3);
+}
+
+.console header span[data-errors] {
+  color: var(--bad-text);
+}
+
+.quiet {
+  padding: 6px 31px;
+  color: var(--text-3);
+}

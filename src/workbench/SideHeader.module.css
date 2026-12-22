@@ -1,0 +1,19 @@
+.header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: var(--tabs-height);
+  padding: 0 7px 0 14px;
+}
+
+.header h2 {
+  font-size: var(--size-md);
+  font-weight: 700;
+}
+
+.header > div {
+  flex: none;
+  display: flex;
+}

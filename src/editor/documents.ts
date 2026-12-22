@@ -137,6 +137,8 @@ export class Documents {
     monaco.editor.getModel(uri)?.dispose();
     const model = monaco.editor.createModel(text, language.id, uri);
     const { tabSize, insertSpaces } = useSettings.getState();
+    // Colours carry meaning here. Rainbow brackets would only add noise.
+    model.updateOptions({ bracketColorizationOptions: { enabled: false, independentColorPoolPerBracketType: false } });
     model.detectIndentation(language.indent?.tabs ? false : insertSpaces, language.indent?.size ?? tabSize);
 
     const entry: Entry = {

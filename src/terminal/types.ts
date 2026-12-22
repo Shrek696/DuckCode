@@ -1,6 +1,6 @@
 import type { ITheme } from '@xterm/xterm';
 import type { Diagnostic, SourceLocation, Unsubscribe } from '../shared/types';
-import type { RunHandle, RuntimeManager } from '../runtime/types';
+import type { Breakpoint, RunHandle, RunLimits, RuntimeManager } from '../runtime/types';
 import type { ProjectFs } from '../vfs/types';
 
 /** What the shell needs from the rest of the IDE. */
@@ -12,6 +12,10 @@ export interface TerminalHost {
   networkAllowed(): boolean;
   /** Project file the SQL session is bound to, or null for a temporary database. */
   sqlDatabase(): string | null;
+  /** The user's limits for running programs. */
+  limits(): Partial<RunLimits>;
+  /** Breakpoints of the project. Runs of languages with a debugger stop at them. */
+  breakpoints(): Breakpoint[];
   /** Writes unsaved editor content to the file system. Called before every run. */
   saveAll(): Promise<void>;
   openFile(path: string, location?: SourceLocation): void;
@@ -32,6 +36,8 @@ export interface TerminalAppearance {
 
 export interface TerminalSession {
   readonly busy: boolean;
+  /** The shell's working directory, "/" at the start. */
+  readonly cwd: string;
   attach(element: HTMLElement): void;
   detach(): void;
   /** Types a command for the user and runs it. Resolves with the exit code. */

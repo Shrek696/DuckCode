@@ -1,0 +1,146 @@
+.explorer {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tree {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 3px 0 40px;
+}
+
+.tree:focus-visible {
+  outline: none;
+}
+
+.tree[data-drop] {
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1.5px var(--accent-text);
+}
+
+.row {
+  --indent: calc(8px + var(--depth) * 14px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 14px 0 var(--indent);
+  color: var(--text-2);
+  scroll-margin: 40px;
+}
+
+/* One thin line for every level above. */
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 14px;
+  width: calc(var(--depth) * 14px);
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 14px);
+  pointer-events: none;
+}
+
+.row:hover {
+  background: var(--raised);
+}
+
+.row[aria-selected='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.row[data-active] {
+  color: var(--text);
+}
+
+.row[data-active][aria-selected='true'] {
+  background: var(--accent-wash-strong);
+}
+
+.tree:focus-visible .row[data-cursor] {
+  box-shadow: inset 0 0 0 1.5px var(--glint);
+}
+
+.row[data-cut] {
+  opacity: 0.5;
+}
+
+.row[data-drop] {
+  background: var(--accent-wash);
+}
+
+.row[data-problem='error'] > span:last-of-type {
+  color: var(--bad-text);
+}
+
+.row[data-problem='warning'] > span:last-of-type {
+  color: var(--warm-text);
+}
+
+.row > svg {
+  color: var(--text-3);
+}
+
+.twist {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--text-3);
+}
+
+.twist svg {
+  transition: transform var(--quick) var(--ease);
+}
+
+.row[aria-expanded='true'] .twist svg {
+  transform: rotate(90deg);
+}
+
+.unsaved {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--accent-text);
+}
+
+.row input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0 -6px 0 -5px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--editor);
+  color: var(--text);
+  box-shadow: 0 0 0 1.5px var(--accent-text);
+}
+
+.row input:focus-visible {
+  outline: none;
+}
+
+.row input[aria-invalid] {
+  box-shadow: 0 0 0 1.5px var(--bad);
+}
+
+.problem {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: calc(var(--indent) + 36px);
+  right: 8px;
+  margin-top: 2px;
+  padding: 5px 9px 7px;
+  border-radius: var(--radius-lens-sm);
+  background: var(--overlay);
+  box-shadow: inset 0 0 0 1px var(--bad);
+  font-size: var(--size-sm);
+  line-height: 1.35;
+  color: var(--bad-text);
+}

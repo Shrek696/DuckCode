@@ -1,0 +1,105 @@
+.view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 3px 12px 24px;
+}
+
+.current {
+  padding: 13px 14px 15px;
+  border-radius: var(--radius-lens);
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--accent-wash-strong);
+}
+
+.current strong {
+  display: block;
+  font-size: var(--size-lg);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.current p {
+  color: var(--text-3);
+}
+
+.current > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+
+.scroll h3 {
+  margin: 20px 2px 5px;
+  font-size: var(--size-md);
+}
+
+.none {
+  margin: 0 2px 4px;
+  font-size: var(--size-sm);
+  color: var(--text-3);
+}
+
+.scroll li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 -6px;
+}
+
+.open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-lens-sm);
+  text-align: left;
+}
+
+.open > svg {
+  color: var(--text-3);
+}
+
+.scroll li:hover .open {
+  background: var(--raised);
+}
+
+.open small {
+  font-size: var(--size-sm);
+  color: var(--text-3);
+}
+
+.open + button {
+  position: absolute;
+  right: 3px;
+  background: var(--raised);
+  opacity: 0;
+}
+
+.scroll li:hover .open + button,
+.open + button:focus-visible,
+.open + button[aria-expanded='true'] {
+  opacity: 1;
+}
+
+.deleted {
+  gap: 4px;
+  padding-left: 8px;
+  color: var(--text-2);
+}
+
+.deleted > span {
+  flex: 1;
+}

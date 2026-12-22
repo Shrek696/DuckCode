@@ -1,0 +1,81 @@
+/* Shared by the dialogs in this folder. */
+.facts {
+  display: grid;
+  gap: 10px;
+}
+
+.facts li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 10px;
+  color: var(--text-2);
+}
+
+.facts svg {
+  margin-top: 1px;
+  color: var(--text-3);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.templateGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.templateGrid label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 14px 9px 12px;
+  border-radius: var(--radius-lens);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background var(--quick),
+    box-shadow var(--quick);
+}
+
+.templateGrid label:hover {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.templateGrid label:has(input:checked) {
+  background: var(--accent-wash-strong);
+  box-shadow: inset 0 0 0 1.5px var(--accent-text);
+}
+
+.templateGrid label:has(input:focus-visible) {
+  outline: 2px solid var(--glint);
+  outline-offset: 2px;
+}
+
+.templateGrid input {
+  position: absolute;
+  opacity: 0;
+}
+
+.templateGrid strong {
+  display: block;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.templateGrid small {
+  display: block;
+  font-size: var(--size-xs);
+  line-height: 1.35;
+  color: var(--text-3);
+}
+
+.legend {
+  margin-bottom: 7px;
+  font-weight: 500;
+  color: var(--text-2);
+}

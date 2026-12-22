@@ -1,0 +1,36 @@
+.bar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: var(--activitybar-width);
+  padding: 9px 0;
+  background: var(--frame);
+  border-right: 1px solid var(--line);
+}
+
+.bar button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 34px;
+  border-radius: 4px 4px 15px 15px;
+  color: var(--text-3);
+  transition:
+    background var(--calm) var(--ease),
+    color var(--calm) var(--ease);
+}
+
+.bar button:hover {
+  color: var(--text);
+}
+
+.bar button[aria-pressed='true'] {
+  background: var(--accent-wash-strong);
+  color: var(--accent-text);
+}
+
+.settings {
+  margin-top: auto;
+}

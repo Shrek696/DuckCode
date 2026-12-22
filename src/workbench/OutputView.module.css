@@ -1,0 +1,106 @@
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0 18px;
+}
+
+.run + .run {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.run header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 33px;
+  padding: 0 10px 0 15px;
+  background: var(--surface);
+}
+
+.run header strong {
+  font: 600 var(--size-sm) var(--font-code);
+}
+
+.run header span {
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.run header span[data-mood='running'] {
+  color: var(--warm-text);
+}
+
+.run header span[data-mood='failure'] {
+  color: var(--bad-text);
+}
+
+.run header small,
+.run header time {
+  font-size: var(--size-sm);
+  white-space: nowrap;
+  color: var(--text-3);
+}
+
+.run header time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.items {
+  padding-left: 34px;
+}
+
+.text {
+  margin: 0;
+  padding: 0 14px 2px 14px;
+  font: var(--size-sm) / 1.55 var(--font-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  cursor: text;
+}
+
+.text[data-stream='stderr'] {
+  color: var(--bad-text);
+}
+
+.note {
+  padding: 2px 14px;
+  color: var(--text-3);
+}
+
+.run > .note,
+.message {
+  margin-left: 34px;
+}
+
+.note code {
+  font: var(--size-sm) var(--font-code);
+  color: var(--text-2);
+}
+
+.note button {
+  color: var(--glint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.message {
+  padding: 3px 14px 6px;
+  color: var(--warm-text);
+}
+
+.image {
+  margin: 6px 14px 10px;
+}
+
+.image img {
+  max-width: min(100%, 720px);
+  border-radius: 4px 4px 14px 14px;
+  background: #fff;
+}

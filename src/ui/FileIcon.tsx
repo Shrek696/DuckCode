@@ -69,6 +69,11 @@ export function badgeFor(path: string): Badge | null {
   return BADGES[extname(path)] ?? null;
 }
 
+/** The badge of a file type, given with the dot: ".py". */
+export function badgeForType(extension: string): Badge | null {
+  return BADGES[extension] ?? null;
+}
+
 interface FileIconProps {
   path: string;
   size?: number;

@@ -1,0 +1,105 @@
+.bar {
+  display: flex;
+  align-items: stretch;
+  height: var(--statusbar-height);
+  padding: 0 6px 0 0;
+  background: var(--frame);
+  border-top: 1px solid var(--line);
+  font-size: var(--size-sm);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.space {
+  flex: 1;
+}
+
+.item,
+.run,
+.save {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+button.item,
+.run {
+  transition:
+    background var(--quick),
+    color var(--quick);
+}
+
+button.item:hover,
+.run:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.item svg {
+  color: var(--text-3);
+}
+
+.item:focus-visible,
+.run:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The wing lines up with the icons of the activity bar above it. */
+.run {
+  min-width: 190px;
+  padding-left: 14px;
+  gap: 10px;
+}
+
+.run[data-mood='running'] {
+  color: var(--warm-text);
+}
+
+.run[data-mood='failure'] {
+  color: var(--bad-text);
+}
+
+.errors,
+.warnings {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.errors[data-some],
+.errors[data-some] svg {
+  color: var(--bad-text);
+}
+
+.warnings[data-some],
+.warnings[data-some] svg {
+  color: var(--warm-text);
+}
+
+.network {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.network[data-on],
+.network[data-on] svg {
+  color: var(--warm-text);
+}
+
+.save[data-state='failed'] {
+  color: var(--bad-text);
+  font-weight: 600;
+}
+
+.save[data-state='unsaved'] {
+  color: var(--accent-text);
+}
+
+@media (max-width: 1120px) {
+  .run {
+    min-width: 0;
+  }
+}

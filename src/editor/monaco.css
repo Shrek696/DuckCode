@@ -1,0 +1,74 @@
+/* Brings Monaco's own windows in line with the rest of DuckCode. */
+.monaco-editor {
+  --vscode-font-family: var(--font-ui);
+  --monaco-monospace-font: var(--font-code);
+  outline: none;
+}
+
+.monaco-editor .suggest-widget,
+.monaco-editor .monaco-hover,
+.monaco-editor .parameter-hints-widget,
+.monaco-editor .rename-box,
+.monaco-editor .find-widget,
+.quick-input-widget {
+  font-family: var(--font-ui);
+  box-shadow: var(--shadow) !important;
+}
+
+.monaco-editor .suggest-widget,
+.monaco-editor .monaco-hover,
+.monaco-editor .parameter-hints-widget,
+.monaco-editor .suggest-details-container .suggest-details {
+  border-radius: 4px 4px 12px 12px !important;
+}
+
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row {
+  border-radius: 0;
+}
+
+.monaco-editor .monaco-hover {
+  font-size: var(--size-md);
+}
+
+/* The search box hangs from the top edge of the editor. */
+.monaco-editor .find-widget {
+  border: 1px solid var(--line-strong) !important;
+  border-top: 0 !important;
+  border-radius: 0 0 14px 14px !important;
+}
+
+.monaco-editor .find-widget .monaco-inputbox {
+  border-radius: 3px 3px 8px 8px;
+}
+
+.monaco-editor .find-widget .button,
+.monaco-editor .find-widget .monaco-custom-toggle {
+  border-radius: 3px 3px 8px 8px;
+}
+
+.monaco-editor .sticky-widget {
+  box-shadow: 0 1px 0 var(--line) !important;
+}
+
+/* The symbol list looks like DuckCode's own palette. */
+.quick-input-widget {
+  top: 0 !important;
+  border: 1px solid var(--line-strong) !important;
+  border-top: 0 !important;
+  border-radius: 0 0 18px 18px !important;
+  padding-bottom: 7px;
+}
+
+.quick-input-widget .monaco-inputbox {
+  height: 34px;
+  border-radius: 4px 4px 9px 9px;
+}
+
+.quick-input-widget .monaco-list-row {
+  border-radius: 3px 3px 9px 9px;
+}
+
+/* Lines a paused program is standing on. */
+.duck-paused-line {
+  background: var(--accent-wash-strong);
+}

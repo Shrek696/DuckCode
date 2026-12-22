@@ -1,0 +1,417 @@
+/*
+ * Calm above, paddling below: the headline and the duck are over the water,
+ * the projects under it.
+ */
+.page {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(330px, 52fr) minmax(360px, 48fr);
+  overflow: hidden auto;
+  background: var(--frame);
+  --content: min(1180px, calc(100vw - 2 * clamp(24px, 5vw, 72px)));
+}
+
+.above {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bar {
+  width: var(--content);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 22px;
+}
+
+.bar nav {
+  display: flex;
+  gap: 2px;
+  margin-right: -10px;
+}
+
+.barButton {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-lens-sm);
+  color: var(--text-2);
+  transition:
+    background var(--quick),
+    color var(--quick);
+}
+
+.barButton:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.hero {
+  flex: 1;
+  width: var(--content);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 356px;
+  gap: var(--space-5);
+}
+
+.pitch {
+  align-self: center;
+  padding: var(--space-4) 0 var(--space-5);
+}
+
+.pitch h1 {
+  max-width: 11.5em;
+  font-size: clamp(38px, 5vw, 66px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+
+.pitch p {
+  max-width: 34em;
+  margin-top: var(--space-4);
+  font-size: var(--size-lg);
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--space-5);
+}
+
+/* The duck sits a little lower than the line, the way things float. */
+.pond {
+  position: relative;
+  align-self: end;
+  justify-self: end;
+}
+
+/* It comes up from under the water, overshoots and settles. */
+.duck {
+  position: relative;
+  z-index: 2;
+  margin-bottom: -26px;
+  transform-origin: 50% 90%;
+  animation: surface 1250ms linear 420ms both;
+}
+
+@keyframes surface {
+  0% {
+    transform: translateY(104%) rotate(-9deg);
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.35, 1);
+  }
+  42% {
+    transform: translateY(-7%) rotate(4deg);
+    animation-timing-function: ease-in-out;
+  }
+  64% {
+    transform: translateY(4%) rotate(-2.5deg);
+    animation-timing-function: ease-in-out;
+  }
+  83% {
+    transform: translateY(-1.2%) rotate(1deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.below {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(var(--water-top), var(--water-deep) 85%);
+}
+
+/* Two straight lines and the rings between them, centred on the duck. */
+.surface {
+  --duck: 336px;
+  position: absolute;
+  z-index: 1;
+  inset: -20px 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 640px calc((100% - var(--content)) / 2 + var(--duck) / 2 - 320px);
+  align-items: center;
+  height: 40px;
+  overflow: hidden;
+  pointer-events: none;
+  animation: draw 900ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.surface i {
+  height: 2px;
+  background: var(--accent-text);
+}
+
+.surface svg {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 2;
+}
+
+.surface svg path {
+  transform-origin: 320px 20px;
+  animation: rings 1500ms var(--ease) 700ms both;
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes rings {
+  from {
+    transform: scaleY(0);
+  }
+  35% {
+    transform: scaleY(2.6);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.columns {
+  flex: 1;
+  width: var(--content);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(32px, 6vw, 88px);
+  padding-top: 42px;
+}
+
+.columns h2 {
+  margin-bottom: 12px;
+  font-size: var(--size-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.none {
+  max-width: 34em;
+  color: var(--text-2);
+}
+
+.recent li {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 62px 104px;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  margin-left: -10px;
+  padding: 0 44px 0 10px;
+  border-radius: var(--radius-lens-sm);
+  text-align: left;
+  color: var(--text-3);
+  transition: background var(--quick);
+}
+
+.open strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.open span,
+.open time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.recent li:hover .open {
+  background: var(--accent-wash);
+}
+
+.recent li > button:last-of-type {
+  position: absolute;
+  right: 6px;
+  opacity: 0;
+}
+
+.recent li:hover > button:last-of-type,
+.recent li > button:last-of-type:focus-visible,
+.recent li > button:last-of-type[aria-expanded='true'] {
+  opacity: 1;
+}
+
+.templates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 14px;
+  margin: 0 -12px;
+}
+
+.templates button {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 9px 12px;
+  border-radius: var(--radius-lens);
+  text-align: left;
+  transition: background var(--quick);
+}
+
+.templates button > svg {
+  transition: transform var(--calm) var(--ease);
+}
+
+.templates button:hover {
+  background: var(--accent-wash);
+}
+
+.templates button:hover > svg {
+  transform: translateY(-2px) rotate(-6deg);
+}
+
+.templates strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.templates small {
+  display: block;
+  font-size: var(--size-sm);
+  line-height: 1.35;
+  color: var(--text-3);
+}
+
+.footer {
+  width: var(--content);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: 20px 0 24px;
+}
+
+.footer dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+}
+
+.footer dl > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.footer dt {
+  color: var(--text-3);
+}
+
+.link {
+  padding: 4px 0;
+  color: var(--glint);
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  transition: text-decoration-color var(--quick);
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+.drop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  background: var(--scrim);
+  color: var(--accent-text);
+  font-size: var(--size-xl);
+  pointer-events: none;
+}
+
+@media (max-width: 1080px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+
+  .duck {
+    width: 240px;
+    margin-bottom: -18px;
+  }
+
+  .surface {
+    --duck: 240px;
+  }
+
+  .open {
+    grid-template-columns: 24px minmax(0, 1fr) 96px;
+  }
+
+  .open span {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .page {
+    grid-template-rows: auto auto;
+  }
+
+  .hero,
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pond {
+    margin-top: -60px;
+  }
+
+  .barButton {
+    font-size: 0;
+    gap: 0;
+  }
+}
+
+@media (max-height: 760px) {
+  .duck {
+    width: 260px;
+    margin-bottom: -20px;
+  }
+
+  .surface {
+    --duck: 260px;
+  }
+
+  .columns {
+    padding-top: 34px;
+  }
+}
+
+:root[data-motion='reduced'] :is(.duck, .surface, .surface path) {
+  animation: none;
+}

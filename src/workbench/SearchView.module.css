@@ -1,0 +1,142 @@
+.view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fields {
+  display: grid;
+  gap: 8px;
+  padding: 3px 12px 0;
+}
+
+.replace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.summary {
+  min-height: 32px;
+  padding: 8px 14px 4px;
+  font-size: var(--size-sm);
+  color: var(--text-3);
+}
+
+.results {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding-bottom: 20px;
+}
+
+.file,
+.match {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 25px;
+}
+
+.file:hover,
+.match:hover {
+  background: var(--raised);
+}
+
+.file > button:first-child,
+.match > button:first-child {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 14px 0 9px;
+  text-align: left;
+}
+
+.file > button:first-child:focus-visible,
+.match > button:first-child:focus-visible {
+  outline-offset: -2px;
+}
+
+.file strong {
+  flex: none;
+  max-width: 70%;
+  font-weight: 600;
+}
+
+.file small {
+  flex: 1;
+  font-size: var(--size-sm);
+  color: var(--text-3);
+}
+
+.file button > span:last-child {
+  min-width: 21px;
+  padding: 0 6px 1px;
+  border-radius: 2px 2px 8px 8px;
+  background: var(--raised);
+  text-align: center;
+  font-size: var(--size-xs);
+  color: var(--text-2);
+}
+
+.file [aria-expanded] > svg:first-child {
+  color: var(--text-3);
+  transition: transform var(--quick) var(--ease);
+}
+
+.file [aria-expanded='true'] > svg:first-child {
+  transform: rotate(90deg);
+}
+
+.match > button:first-child {
+  justify-content: space-between;
+  padding-left: 46px;
+}
+
+.match code {
+  font: var(--size-sm) var(--font-code);
+  color: var(--text-2);
+}
+
+.match span {
+  flex: none;
+  font-size: var(--size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-off);
+}
+
+.match mark {
+  border-radius: 2px;
+  background: var(--accent-wash-strong);
+  color: var(--accent-text);
+}
+
+.match del {
+  color: var(--bad-text);
+}
+
+.match ins {
+  text-decoration: none;
+  background: var(--accent-wash-strong);
+  color: var(--accent-text);
+}
+
+.file > button + button,
+.match > button + button {
+  position: absolute;
+  right: 6px;
+  background: var(--raised);
+  opacity: 0;
+}
+
+.file:hover > button + button,
+.match:hover > button + button,
+.file > button + button:focus-visible,
+.match > button + button:focus-visible {
+  opacity: 1;
+}

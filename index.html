@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="duck-dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DuckCode</title>
+    <meta name="description" content="A free, private code editor in your browser that really runs your code." />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="/favicon-64.png" sizes="64x64" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // The right background from the first frame on, before any of the app has loaded.
+      (function () {
+        var frames = { 'duck-dark': '#040406', midnight: '#020319', 'high-contrast': '#000000', light: '#e8e9f0' };
+        var theme = 'duck-dark';
+        try {
+          theme = JSON.parse(localStorage.getItem('duckcode:settings') || '{}').theme || theme;
+        } catch (error) {}
+        if (!frames[theme]) theme = 'duck-dark';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.background = frames[theme];
+        document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+      })();
+    </script>
+    <style>
+      #splash {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        overflow: hidden;
+        font: 600 14px 'Segoe UI', system-ui, sans-serif;
+        color: #8f8e97;
+      }
+      #splash img {
+        width: 132px;
+        height: auto;
+        margin-bottom: -9px;
+      }
+      #splash span {
+        width: 220px;
+        height: 2px;
+        border-radius: 1px;
+        background: #fde20e;
+        transform-origin: left;
+        animation: water 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      @keyframes water {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash span {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="splash" role="status" aria-label="DuckCode is loading">
+        <img src="/brand/duck.svg" alt="" width="132" height="108" />
+        <span></span>
+      </div>
+    </div>
+    <noscript>DuckCode is an editor that runs in the browser, so it needs JavaScript to be switched on.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

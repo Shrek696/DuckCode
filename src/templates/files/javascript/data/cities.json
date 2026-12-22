@@ -1,0 +1,11 @@
+[
+  { "name": "Stockholm", "continent": "Europe", "population": 1.7, "temperature": 7.4 },
+  { "name": "Lisbon", "continent": "Europe", "population": 3.0, "temperature": 17.5 },
+  { "name": "Istanbul", "continent": "Europe", "population": 15.8, "temperature": 15.1 },
+  { "name": "Nairobi", "continent": "Africa", "population": 5.3, "temperature": 18.8 },
+  { "name": "Cairo", "continent": "Africa", "population": 22.2, "temperature": 22.4 },
+  { "name": "Tokyo", "continent": "Asia", "population": 37.2, "temperature": 16.3 },
+  { "name": "Jakarta", "continent": "Asia", "population": 11.2, "temperature": 27.4 },
+  { "name": "Montreal", "continent": "North America", "population": 4.3, "temperature": 6.8 },
+  { "name": "Mexico City", "continent": "North America", "population": 22.3, "temperature": 17.5 }
+]
