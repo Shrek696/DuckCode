@@ -4,6 +4,8 @@ import type { RuntimeId } from '../runtime/types';
 export interface Template {
   id: string;
   name: string;
+  /** What a project made from it is called until someone names it. */
+  project: string;
   description: string;
   /** Extension whose badge the template wears. */
   badge: string | null;
@@ -19,6 +21,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'web',
     name: 'HTML, CSS and JavaScript',
+    project: 'Palette',
     description: 'A colour picker with a live preview',
     badge: '.html',
     open: ['/script.js', '/index.html', '/style.css'],
@@ -27,6 +30,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'javascript',
     name: 'JavaScript',
+    project: 'City report',
     description: 'Modules, JSON data and console output',
     badge: '.js',
     open: ['/main.js', '/stats.js'],
@@ -35,6 +39,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'typescript',
     name: 'TypeScript',
+    project: 'Inventory',
     description: 'Typed classes, checked while you type',
     badge: '.ts',
     open: ['/main.ts', '/inventory.ts'],
@@ -43,6 +48,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'python',
     name: 'Python',
+    project: 'Weather report',
     description: 'Reads a CSV file and draws a chart in the terminal',
     badge: '.py',
     open: ['/main.py', '/report.py'],
@@ -51,6 +57,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'sql',
     name: 'SQL',
+    project: 'Bookshop',
     description: 'A SQLite bookshop with tables and joins',
     badge: '.sql',
     open: ['/bookshop.sql', '/queries.sql'],
@@ -59,6 +66,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: 'empty',
     name: 'Empty project',
+    project: 'Untitled',
     description: 'Nothing in it yet',
     badge: null,
     open: [],

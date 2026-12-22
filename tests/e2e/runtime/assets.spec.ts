@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../../harness/fixture';
+import { expect, HARNESS_URL, test } from '../../harness/fixture';
 
 /** Downloading, caching and removing runtimes. Every test starts with an empty cache. */
 async function open(browser: import('@playwright/test').Browser): Promise<Page> {
-  const context = await browser.newContext({ baseURL: 'http://localhost:4183' });
+  const context = await browser.newContext({ baseURL: HARNESS_URL });
   const page = await context.newPage();
   await page.goto('/');
   await page.waitForFunction(() => 'harness' in window);

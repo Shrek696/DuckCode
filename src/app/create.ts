@@ -19,10 +19,10 @@ import { goToProject } from './project';
 
 /** All the ways a project comes into being. Each one ends with it open. */
 
-export async function createFromTemplate(templateId: string, name: string): Promise<void> {
+export async function createFromTemplate(templateId: string, name = ''): Promise<void> {
   const template = TEMPLATES.find((entry) => entry.id === templateId)!;
   const meta = await createProject({
-    name: await freeName(name.trim() || template.name),
+    name: await freeName(name.trim() || template.project),
     snapshot: await templateFiles(template.id),
     origin: { type: 'template', template: template.id },
     // DuckCode wrote this code itself.

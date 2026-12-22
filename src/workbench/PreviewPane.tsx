@@ -24,7 +24,7 @@ import styles from './PreviewPane.module.css';
 import { openFile, togglePreview, useWorkspace, VIEWPORTS, type Viewport } from './workspace';
 
 const VIEWPORT_ICONS: Record<Viewport, IconName> = {
-  fit: 'maximize',
+  fit: 'desktop',
   wide: 'desktop',
   desktop: 'desktop',
   laptop: 'desktop',

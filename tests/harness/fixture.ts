@@ -3,6 +3,8 @@ import type { AddressInfo } from 'node:net';
 import { test as base, type Page } from '@playwright/test';
 import type { RunOutcome, SimpleRequest } from './main';
 
+export const HARNESS_URL = `http://localhost:${process.env.HARNESS_PORT ?? 4183}`;
+
 export interface RunOptions {
   stopAfterMs?: number;
   input?: string[];
@@ -24,7 +26,7 @@ interface WorkerFixtures {
 export const test = base.extend<object, WorkerFixtures>({
   harness: [
     async ({ browser }, use) => {
-      const context = await browser.newContext({ baseURL: 'http://localhost:4183' });
+      const context = await browser.newContext({ baseURL: HARNESS_URL });
       const page = await context.newPage();
       await page.goto('/');
       await page.waitForFunction(() => 'harness' in window);

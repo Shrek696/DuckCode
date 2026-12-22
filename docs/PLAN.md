@@ -1,8 +1,8 @@
 # DuckCode implementation plan
 
-Shared by the two agents that build DuckCode. It is the single place for
-ownership, boundaries and decisions while the work is in progress. The finished
-state is described in `ARCHITECTURE.md`, `SECURITY.md` and `RUNTIMES.md`.
+Shared by the agents that build DuckCode. It is the single place for ownership,
+boundaries and decisions while the work is in progress. The finished state is
+described in `ARCHITECTURE.md`, `SECURITY.md` and `RUNTIMES.md`.
 
 ## Product in one paragraph
 
@@ -13,17 +13,38 @@ What can't run is labelled editor-only and never simulated.
 
 ## Ownership
 
-One owner per path. Need a change in the other half? Ask, don't edit.
+One owner per path. Need a change in someone else's part? Ask the owner, or the
+lead, and don't edit it yourself.
 
-| Owner | Paths |
-| --- | --- |
-| **Agent 1**, architect and design | `index.html`, `package.json`, `vite.config.ts`, `tsconfig.json`, `playwright.config.ts`, `src/main.tsx`, `src/app/`, `src/ui/`, `src/design/`, `src/brand/`, `src/editor/`, `src/vfs/`, `src/search/`, `src/workbench/`, `src/settings/`, `src/templates/`, `public/`, `tests/unit/{vfs,search,editor,workbench}/`, `tests/e2e/ui/`, `docs/ARCHITECTURE.md`, `docs/screenshots/`, `README.md` |
-| **Agent 2**, runtime and security | `build/`, `src/sandbox/`, `src/runtime/`, `src/preview/`, `src/terminal/`, `src/archive/`, `src/github/`, `tests/unit/{runtime,preview,terminal,archive,github,sandbox}/`, `tests/e2e/{runtime,security}/`, `tests/harness/`, `docs/SECURITY.md`, `docs/RUNTIMES.md`, `THIRD_PARTY_NOTICES.md`, `.github/` |
-| **Shared contracts** (change only by agreement) | `src/shared/types.ts`, `src/*/types.ts` |
+| Owner | Paths | Harness port |
+| --- | --- | --- |
+| **Lead**: architecture, design, integration, publication | `index.html`, `package.json`, `vite.config.ts`, `tsconfig.json`, `src/main.tsx`, `src/app/`, `src/ui/`, `src/design/`, `src/brand/`, `src/editor/`, `src/vfs/`, `src/search/`, `src/workbench/`, `src/settings/`, `src/templates/`, `public/`, `dev/`, `tests/unit/{vfs,search,editor,workbench}/`, `docs/ARCHITECTURE.md`, `docs/screenshots/`, `README.md` | |
+| **Runtime**: sandbox core, JavaScript, TypeScript, Python, SQL, debugger | `build/`, `src/runtime/`, `src/sandbox/` except the parts below, `tests/harness/`, `tests/unit/{runtime,sandbox}/`, `tests/e2e/runtime/{assets,javascript,python*,sql*,debug*}.spec.ts`, `tests/e2e/security/runner*.spec.ts`, `docs/SECURITY.md`, `docs/RUNTIMES.md`, `THIRD_PARTY_NOTICES.md`, `.github/` | 4183 |
+| **Terminal**: shell, ZIP archives, GitHub | `src/terminal/`, `src/archive/`, `src/github/`, `tests/unit/{terminal,archive,github}/`, `tests/e2e/runtime/{terminal,archive,github}*.spec.ts` | 4283 |
+| **Preview**: web pages | `src/preview/`, `src/sandbox/preview/`, `tests/unit/preview/`, `tests/e2e/{runtime,security}/preview*.spec.ts` | 4383 |
+| **Languages**: PHP, C, C++, verdict on Go and Java | `src/runtime/engines/{php,clang}*`, `src/sandbox/workers/{php,wasi}/`, `tests/e2e/runtime/{php,clang}*.spec.ts` | 4483 |
+| **Interface tests** | `playwright.config.ts`, `tests/e2e/ui/`, and fixes of clear bugs in the lead's paths | 4583 for the app |
+| **Shared contracts** (change only by agreement with the lead) | `src/shared/types.ts`, `src/*/types.ts` | |
 
-Git: both agents commit on `main`, always by explicit path
-(`git add -- <paths> && git commit -m "..." -- <paths>`), never `git add -A`.
-Dev servers: Agent 1 uses port 5173 and 4173, Agent 2 uses 5183 and 4183.
+Three files are touched by several owners: `src/runtime/catalog.ts`,
+`build/runtime-assets.ts` and `tests/harness/main.ts`. Read them again right
+before editing, keep the edit small and commit it at once.
+
+## Working rules
+
+- Everybody works in the same folder on `main`. Commit often, always by explicit
+  path: `git add -- <paths> && git commit -m "..." -- <paths>`. Never
+  `git add -A`, never stash, reset, rebase, switch branches or push.
+- The shared folder has to keep compiling. Leave half-finished code only in files
+  nobody else imports yet.
+- Heavy commands (builds, Playwright, `tsc`) go through the queue, so that at
+  most two run at a time on this computer. Use at most two Playwright workers
+  and split long suites into parts that finish in about a minute.
+- Use your own harness port: `HARNESS_PORT=4283 npx playwright test -c
+  tests/harness/playwright.config.ts ...`. It gives you your own build folder.
+- Never stop a process you did not start.
+- New dependencies: only with a licence that allows redistribution, and tell the
+  lead. Install with `npm install --no-audit --no-fund <name>`.
 
 ## Trust boundaries
 
@@ -56,7 +77,7 @@ app origin, trusted                      opaque origin, untrusted
 | --- | --- | --- |
 | 1 | Static site, no backend, `base: './'` | Free to host anywhere, nothing to operate, nothing to leak |
 | 2 | Vite, React, TypeScript, plain CSS with design tokens | Fast builds, and full control over a bespoke look |
-| 3 | Monaco as the editor engine | Real TypeScript, HTML, CSS and JSON language services |
+| 3 | Monaco as the editor engine, TextMate grammars for colours | Real TypeScript, HTML, CSS and JSON language services, and highlighting people know |
 | 4 | Runtimes are served from DuckCode's own origin | Running code causes no third-party request. Only optional Python packages come from jsDelivr, after a notice |
 | 5 | The app fetches runtime bytes and passes them into the sandbox | The sandbox itself never needs network permission |
 | 6 | A new worker for every run, the next one started in advance | Clean state each time without paying for start-up |
@@ -65,17 +86,14 @@ app origin, trusted                      opaque origin, untrusted
 | 9 | Deleting moves to a recovery bin, risky operations take a snapshot first | Data loss needs a safety net, not only a dialog |
 | 10 | Debugging exists only where it is real: Python through `sys.settrace` with JavaScript Promise Integration | No pretend breakpoints |
 
-## Entry points each half provides
+## Entry points
 
 ```ts
-// Agent 2
 import { createRuntimeManager } from 'src/runtime';     // () => RuntimeManager
 import { createPreviewSession } from 'src/preview';     // () => PreviewSession
 import { createTerminal } from 'src/terminal';          // (host, appearance) => TerminalSession
 import { readZip, writeZip } from 'src/archive';
 import { parseRepoUrl, getRepo, listBranches, planImport, downloadImport } from 'src/github';
-
-// Agent 1
 import { MemoryFs } from 'src/vfs/memory-fs';           // implements ProjectFs
 import { resolvePath, sanitizeUntrustedPath } from 'src/vfs/paths';
 ```
@@ -94,3 +112,4 @@ import { resolvePath, sanitizeUntrustedPath } from 'src/vfs/paths';
 - Nothing is advertised that doesn't work. Editor-only means editor-only.
 - A test counts as passed only when it ran. Numbers in the docs were measured.
 - Text in the interface: plain verbs, sentence case, no emoji, no apologies.
+- Comments say why, not what. Code reads well without them.

@@ -99,7 +99,7 @@ export function Welcome() {
                 const badge = template.badge ? badgeForType(template.badge) : null;
                 return (
                   <li key={template.id}>
-                    <button type="button" onClick={() => createFromTemplate(template.id, template.name)}>
+                    <button type="button" onClick={() => createFromTemplate(template.id)}>
                       {badge ? <LanguageBadge {...badge} size={30} /> : <EmptyBadge />}
                       <span>
                         <strong>{template.name}</strong>

@@ -1,4 +1,4 @@
-import { expect, test } from '../../harness/fixture';
+import { expect, HARNESS_URL, test } from '../../harness/fixture';
 
 /**
  * Runs hostile programs and checks that the sandbox holds. What a program can
@@ -146,7 +146,7 @@ test('messages from elsewhere on the page are ignored', async ({ harness, run })
 });
 
 test('a sandbox page refuses to work without its sandbox', async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: 'http://localhost:4183' });
+  const context = await browser.newContext({ baseURL: HARNESS_URL });
   const page = await context.newPage();
   for (const name of ['runner', 'runner-net']) {
     await page.goto(`/sandbox/${name}.html`);

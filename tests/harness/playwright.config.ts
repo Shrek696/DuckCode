@@ -2,6 +2,9 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+/** Several people can test at once when each one picks a port. */
+const port = process.env.HARNESS_PORT ?? '4183';
+const url = `http://localhost:${port}`;
 
 /**
  * Tests of the runtimes and of the sandbox, in the three browser engines and
@@ -10,12 +13,12 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 export default defineConfig({
   testDir: `${root}tests/e2e`,
   testMatch: ['runtime/**/*.spec.ts', 'security/**/*.spec.ts'],
-  outputDir: `${root}test-results`,
+  outputDir: `${root}test-results/harness-${port}`,
   workers: 2,
   timeout: 60_000,
   retries: 0,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4183' },
+  use: { baseURL: url },
   projects: [
     // The full browser, not the headless shell: like in Chrome itself, the
     // sandbox gets a process of its own there.
@@ -26,7 +29,7 @@ export default defineConfig({
   webServer: {
     command: 'npx vite build -c tests/harness/vite.config.ts && npx vite preview -c tests/harness/vite.config.ts',
     cwd: root,
-    url: 'http://localhost:4183',
+    url,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

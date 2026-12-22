@@ -36,7 +36,7 @@ function NewProjectDialog({ initial, close }: { initial: string; close: () => vo
       }
     >
       <div className={styles.stack}>
-        <TextField label="Name" value={name} onChange={setName} placeholder={chosen.name} maxLength={80} data-autofocus />
+        <TextField label="Name" value={name} onChange={setName} placeholder={chosen.project} maxLength={80} data-autofocus />
         <fieldset style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
           <legend className={styles.legend}>What it starts with</legend>
           <div className={styles.templateGrid}>
