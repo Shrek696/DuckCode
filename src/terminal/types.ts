@@ -32,6 +32,8 @@ export interface TerminalAppearance {
   fontSize: number;
   lineHeight: number;
   cursorBlink: boolean;
+  /** Text is brightened or darkened until it reaches this contrast, such as 4.5. */
+  minimumContrast: number;
 }
 
 export interface TerminalSession {

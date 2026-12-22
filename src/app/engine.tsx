@@ -186,8 +186,9 @@ export function getTerminal(): Promise<TerminalSession> {
 
 function terminalAppearance(): TerminalAppearance {
   const settings = useSettings.getState();
-  const { ui, ansi } = getTheme(settings.theme);
+  const { ui, ansi, highContrast } = getTheme(settings.theme);
   return {
+    minimumContrast: highContrast ? 7 : 4.5,
     theme: {
       ...ansi,
       background: ui.surface,
