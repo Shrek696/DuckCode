@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-*/
+.vite/
+coverage/
+test-results/
+playwright-report/
+*.local
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
