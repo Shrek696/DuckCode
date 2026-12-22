@@ -41,6 +41,17 @@ DuckCode says so instead of pretending.
 ## Languages
 
 <!-- languages:start -->
+| Runs in your browser | How |
+| --- | --- |
+| HTML, CSS, JavaScript | Live preview with several pages, modules, images and fonts |
+| JavaScript, TypeScript | The browser's own engine, bundled by esbuild. Not Node.js |
+| Python 3.14 | CPython on WebAssembly (Pyodide), with NumPy, pandas, Matplotlib and about 290 other packages |
+| SQL | SQLite, in a temporary database or a file of your project |
+
+**For editing only:** Rust, Go, Java, C#, PHP, C, C++, Kotlin, Swift, Ruby, Lua, Dart, R, Bash,
+PowerShell and others are highlighted, but DuckCode doesn't run them and never
+pretends to. [docs/RUNTIMES.md](docs/RUNTIMES.md) says why, and lists what each
+running language can and can't do.
 <!-- languages:end -->
 
 ## Screenshots
@@ -108,6 +119,15 @@ erases them, so export what you want to keep.
 ## Good to know
 
 <!-- limits:start -->
+- DuckCode is made for desktop browsers. Current versions of Chrome, Edge, Firefox and
+  Safari work, phones don't.
+- The terminal is a shell for your project's files, not a system shell. There is no
+  `npm`, no `git` and no access to your computer.
+- Repositories can be imported, not pushed. Private ones can't be reached.
+- The first run of a language downloads its engine, 13 MB for Python or JavaScript and
+  less than 1 MB for SQL. After that it comes from the browser's cache.
+- A project can hold 20,000 files and 512 MB, a single file 64 MB. How much fits in total
+  depends on the browser.
 <!-- limits:end -->
 
 ## Built with
