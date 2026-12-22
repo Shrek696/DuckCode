@@ -55,6 +55,31 @@ export function runLimits(): Partial<RunLimits> {
   return { timeMs: useSettings.getState().runLimitMinutes * 60_000 };
 }
 
+/** Points the SQL session at the project's database file, or at a temporary database. */
+function bindDatabase(): void {
+  const { meta, fs } = currentProject();
+  const path = meta.settings.database;
+  runtimes().sql.open(
+    path
+      ? { read: () => (fs.exists(path) ? fs.readBytes(path) : null), write: (bytes) => fs.writeFile(path, bytes, { origin: 'runtime' }) }
+      : null,
+  );
+}
+
+/** Called when the workspace opens. Everything started from here on ends with the project. */
+export function startEngines(): void {
+  bindDatabase();
+  const stop = useProjectStore.subscribe((state, previous) => {
+    if (state.meta && previous.meta && state.meta.settings.database !== previous.meta.settings.database) bindDatabase();
+  });
+  onProjectClose(() => {
+    stop();
+    manager?.stopAll();
+    manager?.reset();
+    resetRuns();
+  });
+}
+
 /* ------------------------------------------------------------- Consent ----- */
 
 let asking: Promise<boolean> | null = null;
@@ -379,11 +404,4 @@ function refreshOnChange(): () => void {
     clearTimeout(timer);
     stop();
   };
-}
-
-/** Ends every program and closes the sandbox, so nothing survives a project switch. */
-export function closeEngines(): void {
-  manager?.stopAll();
-  manager?.reset();
-  resetRuns();
 }

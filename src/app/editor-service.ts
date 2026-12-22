@@ -8,6 +8,7 @@ import { basename } from '../vfs/paths';
 import { keepFile, openFile, useWorkspace } from '../workbench/workspace';
 import { forgetProblemsOf, resetProblems, setEditorProblems, useProblems } from './problems';
 import { currentProject, onProjectClose, useProjectStore } from './project';
+import { useRuns } from './runs';
 
 /** Brings Monaco up when the first file opens, and connects it to the app. */
 
@@ -66,6 +67,12 @@ export function getEditor(): Promise<EditorService> {
       failed: (path, message) =>
         toast({ tone: 'warning', title: `${basename(path)} could not be formatted`, detail: message }),
     });
+    // Names of tables and columns, once there is a database to ask.
+    editor.setSqlSchemaSource(() =>
+      currentProject().meta.settings.database || useRuns.getState().runs.some((run) => run.runtime === 'sql')
+        ? import('./engine').then(({ runtimes }) => runtimes().sql.schema())
+        : Promise.resolve([]),
+    );
     if (service) service.documents = documents;
     return { ...editor, documents };
   });

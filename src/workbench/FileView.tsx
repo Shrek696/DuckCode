@@ -33,11 +33,14 @@ export function FileView({ path }: { path: string }) {
   const isDatabase = DATABASES.has(extname(path));
   const inUse = meta.settings.database === path;
   const useDatabase = async (): Promise<void> => {
+    const before = meta.settings.database;
+    await changeProjectSettings({ database: path });
     try {
-      await runtimes().sql.importDatabase(fs.readBytes(path));
-      await changeProjectSettings({ database: path });
+      // Reading its tables is the proof that it really is a database.
+      await runtimes().sql.schema();
       showPanel('results');
     } catch (error) {
+      await changeProjectSettings({ database: before });
       toast({ tone: 'error', title: `${basename(path)} could not be opened`, detail: messageOf(error) });
     }
   };

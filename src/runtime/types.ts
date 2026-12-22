@@ -208,7 +208,16 @@ export interface SqlObject {
   rowCount: number | null;
 }
 
+/** A project file that holds the database. */
+export interface DatabaseFile {
+  /** Null while the file doesn't exist yet. */
+  read(): Uint8Array | null;
+  write(bytes: Uint8Array): void;
+}
+
 export interface SqlSession {
+  /** Chooses the database: a file of the project, or null for a temporary one. */
+  open(file: DatabaseFile | null): void;
   /** Tables, views, indexes and triggers of the session database. */
   schema(): Promise<SqlObject[]>;
   exportDatabase(): Promise<Uint8Array>;

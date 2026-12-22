@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getEditor, saveAll } from '../app/editor-service';
-import { closeEngines } from '../app/engine';
-import { onProjectClose, useProject } from '../app/project';
+import { startEngines } from '../app/engine';
+import { useProject } from '../app/project';
 import { useIsRunning } from '../app/runs';
 import { Waterline } from '../brand/Waterline';
 import { useSettings } from '../settings/settings';
@@ -21,7 +21,6 @@ import {
   resizeSide,
   saveWorkspace,
   SIZE_LIMITS,
-  toggleSide,
   useWorkspace,
 } from './workspace';
 
@@ -30,7 +29,7 @@ export function Workbench() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    onProjectClose(closeEngines);
+    startEngines();
     void loadWorkspace().then(() => {
       setReady(true);
       if (useWorkspace.getState().layout.groups.some((group) => group.tabs.length > 0)) void getEditor();
@@ -149,4 +148,3 @@ function Panes() {
   );
 }
 
-export { toggleSide };
