@@ -344,7 +344,7 @@ function ThemePreview({ theme: { ui, syntax } }: { theme: Theme }) {
       <rect y="14" width="46" height="90" fill={ui.surface} />
       <rect x="46.5" y="14" width="133.5" height="60" fill={ui.editor} />
       <rect x="46.5" y="74" width="133.5" height="30" fill={ui.surface} />
-      <path d="M46.5 74H180" stroke={ui.accentText} strokeWidth="1.2" />
+      <path d="M46.5 74H180" stroke={ui.mark} strokeWidth="1.2" />
       {[0, 1, 2, 3].map((row) => (
         <rect key={row} x={row === 0 || row === 3 ? 7 : 13} y={22 + row * 9} width={[26, 24, 18, 22][row]} height="3" rx="1" fill={row === 1 ? ui.accentText : ui.textOff} />
       ))}

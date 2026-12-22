@@ -36,6 +36,8 @@ export interface UiColors {
   accentText: string;
   accentWash: string;
   accentWashStrong: string;
+  /** Lines that mark a place: the waterline, the active tab. */
+  mark: string;
 
   /** The glint on the sunglasses: focus, links, information. */
   glint: string;
@@ -127,6 +129,7 @@ const duckDark: Theme = {
     accentText: '#fde20e',
     accentWash: 'rgba(253, 226, 14, 0.09)',
     accentWashStrong: 'rgba(253, 226, 14, 0.17)',
+    mark: '#fde20e',
     glint: '#15edfd',
     glintWash: 'rgba(21, 237, 253, 0.13)',
     warm: '#fb7000',
@@ -202,6 +205,7 @@ const midnight: Theme = {
     accentText: '#fde20e',
     accentWash: 'rgba(21, 237, 253, 0.10)',
     accentWashStrong: 'rgba(21, 237, 253, 0.18)',
+    mark: '#fde20e',
     glint: '#15edfd',
     glintWash: 'rgba(21, 237, 253, 0.15)',
     warm: '#fb7000',
@@ -278,6 +282,7 @@ const highContrast: Theme = {
     accentText: '#ffe600',
     accentWash: 'rgba(255, 230, 0, 0.18)',
     accentWashStrong: 'rgba(255, 230, 0, 0.3)',
+    mark: '#ffe600',
     glint: '#00f6ff',
     glintWash: 'rgba(0, 246, 255, 0.22)',
     warm: '#ff8a1f',
@@ -353,6 +358,7 @@ const light: Theme = {
     accentText: '#7a5f00',
     accentWash: 'rgba(253, 226, 14, 0.30)',
     accentWashStrong: 'rgba(253, 226, 14, 0.55)',
+    mark: '#04062f',
     glint: '#00768a',
     glintWash: 'rgba(0, 118, 138, 0.12)',
     warm: '#fb7000',

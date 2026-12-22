@@ -89,7 +89,7 @@
 
 .group:only-of-type .tab[aria-selected='true']::before,
 .group[data-active] .tab[aria-selected='true']::before {
-  background: var(--accent-text);
+  background: var(--mark);
 }
 
 .tab > span {

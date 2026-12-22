@@ -50,7 +50,7 @@
   inset: 0 10px auto;
   height: 3px;
   border-radius: 0 0 3px 3px;
-  background: var(--accent-text);
+  background: var(--mark);
 }
 
 .count {

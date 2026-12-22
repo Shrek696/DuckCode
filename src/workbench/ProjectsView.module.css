@@ -31,10 +31,13 @@
 }
 
 .current > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 11px;
+  display: grid;
+  gap: 1px;
+  margin: 9px -9px -6px;
+}
+
+.current > div button {
+  justify-content: flex-start;
 }
 
 .scroll h3 {

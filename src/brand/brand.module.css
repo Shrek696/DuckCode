@@ -88,7 +88,7 @@
   left: 0;
   top: calc(50% - 5px);
   fill: none;
-  stroke: var(--accent-text);
+  stroke: var(--mark);
   stroke-width: 1.5;
   opacity: 0;
   transform: scaleY(0);

@@ -152,12 +152,12 @@
 
 .surface i {
   height: 2px;
-  background: var(--accent-text);
+  background: var(--mark);
 }
 
 .surface svg {
   fill: none;
-  stroke: var(--accent-text);
+  stroke: var(--mark);
   stroke-width: 2;
 }
 

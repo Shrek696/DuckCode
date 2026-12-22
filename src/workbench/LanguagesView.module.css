@@ -53,8 +53,8 @@
   margin-left: 35px;
 }
 
-.runtime > button {
-  margin-left: 27px;
+.runtime > button:not(.head) {
+  margin: 1px 0 0 26px;
 }
 
 .state {

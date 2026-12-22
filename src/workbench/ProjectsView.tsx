@@ -52,14 +52,14 @@ export function ProjectsView() {
             {plural(meta.fileCount, 'file')}, {formatBytes(meta.bytes)}
           </p>
           <div>
-            <Button size="sm" icon="archive" onClick={() => void exportProject()}>
+            <Button variant="ghost" size="sm" icon="archive" onClick={() => void exportProject()}>
               Export as ZIP
             </Button>
-            <Button size="sm" icon="history" onClick={() => void openRecovery()}>
+            <Button variant="ghost" size="sm" icon="history" onClick={() => void openRecovery()}>
               Bin and backups
             </Button>
-            <Button size="sm" icon="settings" onClick={() => void openProjectSettings()}>
-              Settings
+            <Button variant="ghost" size="sm" icon="settings" onClick={() => void openProjectSettings()}>
+              Project settings
             </Button>
           </div>
         </section>

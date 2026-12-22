@@ -31,7 +31,8 @@ export interface FileMatches {
 
 export const MAX_MATCHES = 5000;
 const MAX_MATCHES_PER_FILE = 1000;
-const PREVIEW_BEFORE = 40;
+/** The side bar is narrow, so the match has to come early in its line. */
+const PREVIEW_BEFORE = 10;
 const PREVIEW_LENGTH = 240;
 
 /** Folders that are searched only when they are asked for by name. */
@@ -107,7 +108,7 @@ export function searchText(text: string, pattern: RegExp, limit = MAX_MATCHES_PE
 function preview(text: string, lineStart: number, lineEnd: number, offset: number, length: number) {
   const indent = /^[ \t]*/.exec(text.slice(lineStart, Math.min(lineEnd, lineStart + 200)))![0].length;
   const first = Math.min(lineStart + indent, offset);
-  const from = offset - first > PREVIEW_BEFORE + 20 ? offset - PREVIEW_BEFORE : first;
+  const from = offset - first > PREVIEW_BEFORE + 8 ? offset - PREVIEW_BEFORE : first;
   const lead = from > first ? '…' : '';
   const shown = text.slice(from, Math.min(lineEnd, from + PREVIEW_LENGTH)).replace(/\r$/, '');
   return {

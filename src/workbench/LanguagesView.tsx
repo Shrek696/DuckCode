@@ -12,6 +12,10 @@ import { toast } from '../ui/toast';
 import styles from './LanguagesView.module.css';
 import { SideHeader } from './SideHeader';
 
+const PAGES = new Set(['html', 'css', 'scss', 'less', 'typescriptreact']);
+/** Formats nobody expects to run. */
+const DATA = new Set(['json', 'markdown', 'xml', 'yaml', 'toml', 'ini', 'graphql', 'diff']);
+
 /** What runs here, what is for editing only, and what each language has downloaded. */
 export function LanguagesView() {
   const [, refresh] = useReducer((count: number) => count + 1, 0);
@@ -21,8 +25,8 @@ export function LanguagesView() {
   const runnable = descriptors.filter((descriptor) => descriptor.availability.ok);
   const blocked = descriptors.filter((descriptor) => !descriptor.availability.ok);
   const executed = new Set(descriptors.flatMap((descriptor) => descriptor.languageIds));
-  const pages = new Set(['html', 'css', 'scss', 'less', 'typescriptreact']);
-  const editing = LANGUAGES.filter(({ id }) => !executed.has(id) && !pages.has(id) && id !== 'plaintext' && id !== 'jsonc');
+  const others = LANGUAGES.filter(({ id }) => !executed.has(id) && !PAGES.has(id) && id !== 'plaintext' && id !== 'jsonc');
+  const names = (list: typeof others): string => list.map((language) => language.name).join(', ');
 
   return (
     <div className={styles.view}>
@@ -62,7 +66,9 @@ export function LanguagesView() {
           DuckCode highlights these languages but can’t run them. There is no engine that is small, safe and faithful enough
           to do it in a browser.
         </p>
-        <p className={styles.editing}>{editing.map((language) => language.name).join(', ')}</p>
+        <p className={styles.editing}>{names(others.filter(({ id }) => !DATA.has(id)))}</p>
+        <h3>Data and text</h3>
+        <p className={styles.editing}>{names(others.filter(({ id }) => DATA.has(id)))}</p>
       </div>
     </div>
   );
