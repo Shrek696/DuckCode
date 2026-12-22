@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { createReadStream, readFileSync } from 'node:fs';
-import { copyFile, mkdir, readFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
+import { collectLicenses } from './licenses.ts';
 
 const MODULE_ID = 'virtual:runtime-assets';
 const PREFIX = 'runtimes/';
@@ -94,6 +95,7 @@ export function runtimeAssets(): Plugin {
           await copyFile(file, target);
         }),
       );
+      await writeFile(join(options.dir!, 'licenses.txt'), await collectLicenses(root));
     },
   };
 }
