@@ -209,25 +209,26 @@ export function moodOf(run: RunRecord | undefined): WingMood {
   return run.result.reason === 'stopped' || run.result.reason === 'denied' ? 'stopped' : 'failure';
 }
 
-const PHASES: Record<RunPhase, string> = {
-  authorizing: 'Waiting for your permission',
-  downloading: 'Downloading the runtime',
-  starting: 'Starting',
-  installing: 'Installing packages',
-  compiling: 'Compiling',
-  running: 'Running',
-  paused: 'Paused',
+/** The detail names what a phase is about: "Python", or "numpy from cdn.jsdelivr.net". */
+const PHASES: Record<RunPhase, (detail: string | undefined) => string> = {
+  authorizing: () => 'Waiting for your permission',
+  downloading: (detail) => `Downloading ${detail ?? 'the language'}`,
+  starting: () => 'Starting',
+  installing: (detail) => `Installing ${detail ?? 'packages'}`,
+  compiling: (detail) => (detail ? `Compiling ${detail}` : 'Compiling'),
+  running: () => 'Running',
+  paused: () => 'Paused',
 };
 
 /** "Finished in 0.42 s", "Exited with code 1", "Downloading the runtime"... */
 export function describeRun(run: RunRecord): string {
-  if (!run.result) return run.waitingForInput ? 'Waiting for input' : (run.detail ?? PHASES[run.phase]);
+  if (!run.result) return run.waitingForInput ? 'Waiting for input' : PHASES[run.phase](run.detail);
   const { reason, exitCode, durationMs } = run.result;
   switch (reason) {
     case 'completed':
       return exitCode === 0 ? `Finished in ${formatDuration(durationMs)}` : `Exited with code ${exitCode}`;
     case 'error':
-      return `Failed after ${formatDuration(durationMs)}`;
+      return durationMs < 1000 ? 'Failed' : `Failed after ${formatDuration(durationMs)}`;
     case 'stopped':
       return 'Stopped';
     case 'timeout':

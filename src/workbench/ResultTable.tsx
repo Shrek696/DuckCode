@@ -132,7 +132,9 @@ function columnWidths({ columns, rows }: ResultTable): string {
   const sample = rows.slice(0, 200);
   const widths = columns.map((name, column) => {
     const longest = Math.max(name.length + 2, ...sample.map((row) => display(row[column]!).length));
-    return `minmax(${Math.min(46, Math.max(6, longest + 2))}ch, auto)`;
+    const width = Math.min(46, Math.max(6, longest + 2));
+    // Every row is a grid of its own, so the widths can't depend on its content.
+    return `minmax(${width}ch, ${width}fr)`;
   });
   return `${Math.max(3, String(rows.length).length + 2)}ch ${widths.join(' ')}`;
 }

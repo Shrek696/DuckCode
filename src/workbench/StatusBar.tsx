@@ -64,7 +64,7 @@ function RunState() {
   const text = !run
     ? 'Ready'
     : progress
-      ? `${progress.label}, ${formatBytes(progress.loaded)}${progress.total ? ` of ${formatBytes(progress.total)}` : ''}`
+      ? `${describeRun(run)}, ${formatBytes(progress.loaded)}${progress.total ? ` of ${formatBytes(progress.total)}` : ''}`
       : describeRun(run);
   return (
     <button

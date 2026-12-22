@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { currentProject } from '../app/project';
 import type { ConsoleLevel } from '../runtime/types';
 import type { SourceLocation } from '../shared/types';
 import { Icon } from '../ui/Icon';
@@ -43,9 +44,9 @@ export function ConsoleLine({ message: { level, text, location, count } }: { mes
   return (
     <div className={styles.line} data-level={level}>
       {level === 'error' ? <Icon name="error" size={14} /> : level === 'warn' ? <Icon name="warning" size={14} /> : <span />}
-      <pre>{text}</pre>
+      <pre data-drawing={/[│┌├└─]/.test(text) || undefined}>{text}</pre>
       {count > 1 && <span className={styles.count}>{count > 999 ? '999+' : count}</span>}
-      {location && <LocationLink location={location} />}
+      {location && currentProject().fs.exists(location.path) && <LocationLink location={location} />}
     </div>
   );
 }

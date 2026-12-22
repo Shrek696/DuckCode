@@ -28,6 +28,13 @@
   cursor: text;
 }
 
+/* Lines of a drawn table have to touch each other. */
+.line pre[data-drawing] {
+  line-height: 1.32;
+  white-space: pre;
+  overflow-x: auto;
+}
+
 .line[data-level='error'] {
   background: var(--bad-wash);
   color: var(--bad-text);

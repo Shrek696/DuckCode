@@ -160,7 +160,7 @@ export function editorTheme(theme: Theme): editor.IStandaloneThemeData {
     'widget.border': ui.lineStrong,
 
     'minimap.background': ui.editor,
-    'minimap.selectionHighlight': ui.accentText,
+    'minimap.selectionHighlight': withAlpha(ui.accentText, 0.35),
     'minimap.errorHighlight': ui.bad,
     'minimap.warningHighlight': ui.warm,
     'minimap.findMatchHighlight': ui.warm,
