@@ -20,10 +20,13 @@ lead, and don't edit it yourself.
 | --- | --- | --- |
 | **Lead**: architecture, design, integration, publication | `index.html`, `package.json`, `vite.config.ts`, `tsconfig.json`, `src/main.tsx`, `src/app/`, `src/ui/`, `src/design/`, `src/brand/`, `src/editor/`, `src/vfs/`, `src/search/`, `src/workbench/`, `src/settings/`, `src/templates/`, `public/`, `dev/`, `tests/unit/{vfs,search,editor,workbench}/`, `docs/ARCHITECTURE.md`, `docs/screenshots/`, `README.md` | |
 | **Runtime**: sandbox core, JavaScript, TypeScript, Python, SQL, debugger | `build/`, `src/runtime/`, `src/sandbox/` except the parts below, `tests/harness/`, `tests/unit/{runtime,sandbox}/`, `tests/e2e/runtime/{assets,javascript,python*,sql*,debug*}.spec.ts`, `tests/e2e/security/runner*.spec.ts`, `docs/SECURITY.md`, `docs/RUNTIMES.md`, `THIRD_PARTY_NOTICES.md`, `.github/` | 4183 |
-| **Terminal**: shell, ZIP archives, GitHub | `src/terminal/`, `src/archive/`, `src/github/`, `tests/unit/{terminal,archive,github}/`, `tests/e2e/runtime/{terminal,archive,github}*.spec.ts` | 4283 |
+| **Terminal**: shell, ZIP archives | `src/terminal/`, `src/archive/`, `tests/unit/{terminal,archive}/`, `tests/e2e/runtime/{terminal,archive}*.spec.ts` | 4283 |
+| **GitHub**: import of public repositories | `src/github/`, `tests/unit/github/`, `tests/e2e/runtime/github*.spec.ts` | 4883 |
 | **Preview**: web pages | `src/preview/`, `src/sandbox/preview/`, `tests/unit/preview/`, `tests/e2e/{runtime,security}/preview*.spec.ts` | 4383 |
-| **Languages**: PHP, C, C++, verdict on Go and Java | `src/runtime/engines/{php,clang}*`, `src/sandbox/workers/{php,wasi}/`, `tests/e2e/runtime/{php,clang}*.spec.ts` | 4483 |
-| **Interface tests** | `playwright.config.ts`, `tests/e2e/ui/`, and fixes of clear bugs in the lead's paths | 4583 for the app |
+| **PHP** | `src/runtime/engines/php*`, `src/sandbox/workers/php/`, `tests/e2e/runtime/php*.spec.ts` | 4483 |
+| **C and C++**, verdict on Go, Java, Rust, C# | `src/runtime/engines/clang*`, `src/sandbox/workers/wasi/`, `tests/e2e/runtime/clang*.spec.ts` | 4783 |
+| **Interface tests**: editor, files, search, palette, running | `playwright.config.ts`, the other files in `tests/e2e/ui/`, and fixes of clear bugs in the lead's paths | app 4583 |
+| **Accessibility and themes** | `tests/e2e/ui/{themes,settings,layout,accessibility}.spec.ts`, and fixes of clear bugs in the lead's paths | app 4683 |
 | **Shared contracts** (change only by agreement with the lead) | `src/shared/types.ts`, `src/*/types.ts` | |
 
 Three files are touched by several owners: `src/runtime/catalog.ts`,
