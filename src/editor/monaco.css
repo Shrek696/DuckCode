@@ -67,8 +67,3 @@
 .quick-input-widget .monaco-list-row {
   border-radius: 3px 3px 9px 9px;
 }
-
-/* Lines a paused program is standing on. */
-.duck-paused-line {
-  background: var(--accent-wash-strong);
-}

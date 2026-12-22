@@ -2,6 +2,7 @@ import type { editor as MonacoEditor, IRange } from 'monaco-editor/editor/editor
 import { use, useEffect, useRef, useState } from 'react';
 import { getEditor, registerEditor, type EditorService } from '../app/editor-service';
 import { runtimes } from '../app/engine';
+import { useRuns } from '../app/runs';
 import { languageById } from '../editor/languages';
 import { codeFontStack, prefersReducedMotion, useSettings, type Settings } from '../settings/settings';
 import { Menu, useMenu } from '../ui/Menu';
@@ -112,6 +113,7 @@ export function CodeEditor({ group, path }: CodeEditorProps) {
 
   useStatus(editor, group, path);
   useBreakpoints(editor, service, path);
+  usePausedLine(editor, service, path);
 
   return (
     <>
@@ -191,6 +193,22 @@ function useStatus(editor: MonacoEditor.IStandaloneCodeEditor | null, group: str
       if (useEditorStatus.getState().status?.path === path) useEditorStatus.setState({ status: null });
     };
   }, [editor, isActive, path]);
+}
+
+/** The line a paused program is about to run. */
+function usePausedLine(editor: MonacoEditor.IStandaloneCodeEditor | null, { monaco }: EditorService, path: string): void {
+  const frame = useRuns((state) => state.runs.findLast((run) => run.pause)?.pause?.frames[0]);
+  const line = frame?.path === path ? frame.line : null;
+  useEffect(() => {
+    if (!editor || line === null) return;
+    const marks = editor.createDecorationsCollection([
+      {
+        range: new monaco.Range(line, 1, line, 1),
+        options: { isWholeLine: true, className: styles.paused!, glyphMarginClassName: styles.arrow! },
+      },
+    ]);
+    return () => marks.clear();
+  }, [editor, monaco, line]);
 }
 
 /** Breakpoints exist only where a real debugger stands behind them. */

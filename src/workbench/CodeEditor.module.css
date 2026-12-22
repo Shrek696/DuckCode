@@ -23,3 +23,19 @@
 .hint::before {
   opacity: 0.4;
 }
+
+.paused {
+  background: var(--accent-wash-strong);
+}
+
+.arrow::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  margin: auto;
+  width: 0;
+  height: 0;
+  border: 5px solid transparent;
+  border-left: 6px solid var(--accent-text);
+  border-right: 0;
+}
