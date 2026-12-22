@@ -1,0 +1,90 @@
+.dialog {
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 64px);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px 7px 20px 20px;
+  background: var(--overlay);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  overflow: hidden;
+  transition:
+    opacity var(--calm) linear,
+    transform var(--slow) var(--ease);
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+  transition: opacity var(--calm) linear;
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: calc(100vh - 66px);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 20px 14px 0 24px;
+}
+
+.header h2 {
+  font-size: var(--size-xl);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.description {
+  margin-top: 6px;
+  max-width: 62ch;
+  color: var(--text-2);
+}
+
+.close {
+  margin-top: -4px;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 24px 4px;
+}
+
+.flush {
+  flex: 1;
+  min-height: 0;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 18px 24px 22px;
+}
+
+.footer > :global(.spacer) {
+  margin-right: auto;
+}

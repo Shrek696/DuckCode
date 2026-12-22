@@ -1,0 +1,126 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--quick) linear,
+    border-color var(--quick) linear,
+    color var(--quick) linear;
+}
+
+.button:disabled {
+  opacity: 0.45;
+}
+
+.sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--size-sm);
+}
+
+.md {
+  height: 32px;
+  padding: 0 14px;
+  font-size: var(--size-md);
+}
+
+.lg {
+  height: 44px;
+  padding: 0 20px;
+  gap: 9px;
+  font-size: 16px;
+}
+
+/* The primary action is a lens held up to the light. */
+.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 4px 4px 11px 11px;
+}
+
+.primary.lg {
+  border-radius: 5px 5px 17px 17px;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.primary:active:not(:disabled) {
+  background: var(--accent-press);
+}
+
+.secondary {
+  background: var(--raised);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--text-3);
+}
+
+.secondary:active:not(:disabled) {
+  background: var(--line);
+}
+
+.ghost {
+  color: var(--text-2);
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.danger {
+  background: var(--bad-wash);
+  border-color: var(--bad);
+  color: var(--bad-text);
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--bad);
+  color: #fff;
+}
+
+.button[aria-busy='true'] .label {
+  opacity: 0.7;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--text-2);
+  transition:
+    background var(--quick) linear,
+    color var(--quick) linear;
+}
+
+.icon:hover:not(:disabled) {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.icon:active:not(:disabled) {
+  background: var(--line-strong);
+}
+
+.icon[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--accent-wash);
+}
+
+.icon:disabled {
+  color: var(--text-off);
+}

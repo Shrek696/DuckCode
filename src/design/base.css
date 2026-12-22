@@ -1,0 +1,179 @@
+/*
+ * Design tokens and the few global rules everything else builds on.
+ * Colours come from themes.ts. Shapes come from the logo: like the sunglasses,
+ * things that hang down have a straight top edge and a round bottom.
+ */
+:root {
+  --font-ui: 'Gabarito Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+
+  --size-xs: 11.5px;
+  --size-sm: 12.5px;
+  --size-md: 13.5px;
+  --size-lg: 16px;
+  --size-xl: 21px;
+  --size-2xl: 30px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 36px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  /* The lens: straight on top, round below. */
+  --radius-lens-sm: 3px 3px 9px 9px;
+  --radius-lens: 4px 4px 14px 14px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --quick: 90ms;
+  --calm: 170ms;
+  --slow: 320ms;
+
+  --titlebar-height: 42px;
+  --activitybar-width: 50px;
+  --statusbar-height: 26px;
+  --tabs-height: 37px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--frame);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--size-md);
+  line-height: 1.45;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  cursor: default;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: default;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: var(--glint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+:focus {
+  outline: none;
+}
+
+/* Focus is the glint. It shows for the keyboard, never for the mouse. */
+:focus-visible {
+  outline: 2px solid var(--glint);
+  outline-offset: 1px;
+}
+
+input,
+textarea,
+[contenteditable] {
+  user-select: text;
+  cursor: text;
+}
+
+.selectable {
+  user-select: text;
+  cursor: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* `data-motion` is set from the settings: "full" or "reduced". */
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

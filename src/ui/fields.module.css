@@ -1,0 +1,257 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 34px;
+  padding: 0 4px 0 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--editor);
+  transition: border-color var(--quick) linear;
+}
+
+.box:hover {
+  border-color: var(--text-3);
+}
+
+.box:focus-within {
+  border-color: var(--glint);
+  box-shadow: 0 0 0 1px var(--glint);
+}
+
+.box[data-invalid] {
+  border-color: var(--bad);
+}
+
+.box[data-invalid]:focus-within {
+  box-shadow: 0 0 0 1px var(--bad);
+}
+
+.box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 6px 0 11px;
+  border: 0;
+  background: none;
+  outline: none;
+}
+
+.box input::placeholder {
+  color: var(--text-3);
+}
+
+.leading {
+  margin-left: 10px;
+  color: var(--text-3);
+}
+
+.leading + input {
+  padding-left: 7px;
+}
+
+.code {
+  font-family: var(--font-code);
+  font-size: var(--size-sm);
+  letter-spacing: 0;
+}
+
+.hint {
+  color: var(--text-3);
+  font-size: var(--size-sm);
+}
+
+.error {
+  color: var(--bad-text);
+  font-size: var(--size-sm);
+}
+
+.select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 9px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  text-align: left;
+  transition: border-color var(--quick) linear;
+}
+
+.select:hover:not(:disabled) {
+  border-color: var(--text-3);
+}
+
+.select[aria-expanded='true'] {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.select:disabled {
+  opacity: 0.5;
+}
+
+.select svg {
+  color: var(--text-3);
+}
+
+.switch {
+  position: relative;
+  width: 38px;
+  height: 21px;
+  flex: none;
+  border-radius: 4px 4px 11px 11px;
+  background: var(--line-strong);
+  transition: background var(--calm) var(--ease);
+}
+
+.switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 2px 2px 8px 8px;
+  background: var(--text-2);
+  transition:
+    transform var(--calm) var(--ease),
+    background var(--calm) var(--ease);
+}
+
+.switch[aria-checked='true'] {
+  background: var(--accent);
+}
+
+.switch[aria-checked='true'] span {
+  transform: translateX(17px);
+  background: var(--on-accent);
+}
+
+.switch:disabled {
+  opacity: 0.45;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.checkbox input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px 3px 7px 7px;
+  background: var(--editor);
+}
+
+.checkbox input:checked + .tick {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.checkbox input:focus-visible + .tick {
+  outline: 2px solid var(--glint);
+  outline-offset: 1px;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+
+.stepper button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 100%;
+  color: var(--text-2);
+}
+
+.stepper button:hover:not(:disabled) {
+  color: var(--accent-text);
+}
+
+.stepper button:disabled {
+  color: var(--text-off);
+}
+
+.stepper output {
+  min-width: 46px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.segmented {
+  display: inline-flex;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--editor);
+}
+
+.segmented label {
+  position: relative;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 4px;
+  color: var(--text-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.segmented label:hover > span {
+  color: var(--text);
+}
+
+.segmented input:checked + span {
+  background: var(--accent-wash-strong);
+  color: var(--accent-text);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--glint);
+}

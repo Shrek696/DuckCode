@@ -1,0 +1,95 @@
+.menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px 5px 8px;
+  max-height: calc(100vh - 12px);
+  max-width: 420px;
+  overflow: hidden auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lens);
+  background: var(--overlay);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: var(--size-md);
+  outline: none;
+  transform-origin: top center;
+  transition:
+    opacity var(--quick) linear,
+    transform var(--calm) var(--ease);
+}
+
+@starting-style {
+  .menu:popover-open {
+    opacity: 0;
+    transform: scaleY(0.94);
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.item[data-active] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.item[data-active] .mark,
+.item[data-active] .hint,
+.item[data-active] .more,
+.item[data-active] kbd {
+  color: inherit;
+  background: none;
+}
+
+.item[data-danger] {
+  color: var(--bad-text);
+}
+
+.item[data-danger][data-active] {
+  background: var(--bad);
+  color: #fff;
+}
+
+.item[aria-disabled] {
+  color: var(--text-off);
+}
+
+.mark {
+  display: inline-flex;
+  width: 17px;
+  justify-content: center;
+  color: var(--text-3);
+}
+
+.label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 18px;
+}
+
+.hint {
+  color: var(--text-3);
+  font-size: var(--size-sm);
+}
+
+.more {
+  color: var(--text-3);
+  margin-right: -3px;
+}
+
+.separator {
+  height: 1px;
+  margin: 5px 9px;
+  border: 0;
+  background: var(--line-strong);
+  opacity: 0.6;
+}

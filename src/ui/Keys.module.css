@@ -1,0 +1,29 @@
+.keys,
+.large {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  flex: none;
+}
+
+.keys kbd,
+.large kbd {
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  min-width: 17px;
+  padding: 3px 5px 4px;
+  text-align: center;
+  color: var(--text-3);
+  background: var(--raised);
+  border-radius: 2px 2px 6px 6px;
+}
+
+.large kbd {
+  font-size: var(--size-sm);
+  min-width: 24px;
+  padding: 5px 7px 6px;
+  color: var(--text-2);
+  border-radius: 3px 3px 8px 8px;
+}

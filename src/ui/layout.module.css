@@ -1,0 +1,159 @@
+/* A 1px line with a comfortable grip around it. */
+.resizer {
+  position: relative;
+  flex: none;
+  z-index: 3;
+  touch-action: none;
+}
+
+.resizer[data-axis='x'] {
+  width: 1px;
+  background: var(--line);
+  cursor: col-resize;
+}
+
+.resizer[data-axis='y'] {
+  height: 1px;
+  background: var(--line);
+  cursor: row-resize;
+}
+
+.resizer::after {
+  content: '';
+  position: absolute;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--calm) linear;
+}
+
+.resizer[data-axis='x']::after {
+  inset: 0 -1px;
+}
+
+.resizer[data-axis='y']::after {
+  inset: -1px 0;
+}
+
+.resizer::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+}
+
+.resizer[data-axis='x']::before {
+  inset: 0 -4px;
+}
+
+.resizer[data-axis='y']::before {
+  inset: -4px 0;
+}
+
+.resizer:hover::after {
+  opacity: 0.55;
+  transition-delay: 160ms;
+}
+
+.resizer:active::after,
+.resizer:focus-visible::after {
+  opacity: 1;
+  transition-delay: 0ms;
+}
+
+.resizer:focus-visible {
+  outline: none;
+}
+
+.resizer:focus-visible::after {
+  background: var(--glint);
+}
+
+:global(:root[data-resizing='x']) * {
+  cursor: col-resize !important;
+}
+
+:global(:root[data-resizing='y']) * {
+  cursor: row-resize !important;
+}
+
+:global(:root[data-resizing]) iframe {
+  pointer-events: none;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.empty h3 {
+  font-size: var(--size-lg);
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.emptyText {
+  margin-top: 5px;
+  max-width: 44ch;
+  color: var(--text-3);
+  text-wrap: pretty;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: var(--space-4);
+}
+
+/* The duck floats on a short stretch of water. */
+.pond {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.pond span {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 168px;
+  height: 9px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(closest-side, var(--accent-wash-strong), transparent) no-repeat,
+    linear-gradient(90deg, transparent, var(--line-strong) 25% 75%, transparent) center / 100% 1px no-repeat;
+}
+
+.progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 1px 1px 4px 4px;
+  background: var(--line-strong);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform var(--calm) linear;
+}
+
+.progress[data-unknown] span {
+  width: 38%;
+  animation: swim 1.4s ease-in-out infinite;
+}
+
+@keyframes swim {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(280%);
+  }
+}
