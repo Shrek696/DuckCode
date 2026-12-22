@@ -147,6 +147,8 @@ erases them, so export what you want to keep.
   Chrome and Edge, but breakpoints added while a program is paused may not be hit.
 - In the preview, `new Worker('./file.js')` and frames that show other pages of the project
   don't work yet.
+- Accessibility isn't finished: the automatic checks still find problems, such as line
+  numbers with too little contrast, so some interface tests fail.
 - A project can hold 20,000 files and 512 MB, a single file 64 MB. How much fits in total
   depends on the browser.
 <!-- limits:end -->
