@@ -8,7 +8,10 @@ export function isText(message: ProgramMessage): message is TextMessage {
   return (message?.type === 'stdout' || message?.type === 'stderr') && typeof message.text === 'string';
 }
 
-/** What a message counts towards the output limit. Nothing is free, or it could flood. */
+/**
+ * What a message counts towards the output limit. Nothing is free, or it could
+ * flood. Data is cheaper than text, because nobody prints it to a terminal.
+ */
 export function costOf(message: ProgramMessage): number {
   if (isText(message)) return message.text.length;
   switch (message?.type) {
@@ -16,9 +19,32 @@ export function costOf(message: ProgramMessage): number {
       return String(message.text).length + 1;
     case 'image':
       return 5000;
+    case 'table':
+      return 16 + sizeOf(message) / 8;
     default:
-      return 16;
+      return 16 + sizeOf(message) / 256;
   }
+}
+
+/** Counting stops here. Whatever is larger ends the run anyway. */
+const MAX_SIZE = 1 << 30;
+const OBJECT_SIZE = 16;
+
+/** Roughly the characters and bytes in a value, however it is nested. */
+function sizeOf(value: unknown): number {
+  let size = 0;
+  const todo = [value];
+  while (todo.length > 0 && size < MAX_SIZE) {
+    const item = todo.pop();
+    if (typeof item === 'string') size += item.length;
+    else if (item instanceof ArrayBuffer || ArrayBuffer.isView(item)) size += item.byteLength;
+    else if (typeof item === 'object' && item !== null) {
+      // Also bounds values that contain themselves.
+      size += OBJECT_SIZE;
+      for (const part of Object.values(item)) if (typeof part === 'object' || typeof part === 'string') todo.push(part);
+    }
+  }
+  return size;
 }
 
 /** Output can wait a moment to be sent together. Everything else needs an answer or ends something. */

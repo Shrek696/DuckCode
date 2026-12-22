@@ -1,5 +1,5 @@
 import type { Diagnostic, FileChange, SourceLocation } from '../shared/types';
-import type { DebugFrame, DebugPause, ResultTable, RunEvent, SqlValue } from '../runtime/types';
+import type { DebugFrame, DebugPause, ResultTable, RunEvent, SqlObject, SqlValue } from '../runtime/types';
 import { FS_LIMITS } from '../vfs/types';
 import { sanitizeUntrustedPath } from '../vfs/paths';
 import type { HostEvent, ProgramMessage } from './protocol';
@@ -18,6 +18,7 @@ export const MESSAGE_LIMITS = {
   messageChars: 20_000,
   tableRows: 10_000,
   tableColumns: 1_000,
+  schemaObjects: 5_000,
   imageBytes: 16 * 1024 * 1024,
   imagePixels: 64_000_000,
   changes: FS_LIMITS.maxFiles,
@@ -182,6 +183,30 @@ function parseSqlValue(value: unknown): SqlValue {
     return { blobBytes: value.blobBytes, hex: value.hex.slice(0, 256).replace(/[^0-9a-f]/gi, '') };
   }
   return null;
+}
+
+/** What a database contains, as told by the sandbox. */
+export function parseSchema(value: unknown): SqlObject[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MESSAGE_LIMITS.schemaObjects).flatMap((object: unknown): SqlObject[] => {
+    if (!isRecord(object) || typeof object.name !== 'string' || !Array.isArray(object.columns)) return [];
+    const { type } = object;
+    if (type !== 'table' && type !== 'view' && type !== 'index' && type !== 'trigger') return [];
+    const columns = object.columns.slice(0, MESSAGE_LIMITS.tableColumns).filter(isRecord);
+    return [
+      {
+        type,
+        name: line(object.name),
+        columns: columns.map(({ name, type: columnType, primaryKey, notNull }) => ({
+          name: line(name),
+          type: line(columnType),
+          primaryKey: primaryKey === true,
+          notNull: notNull === true,
+        })),
+        rowCount: isCount(object.rowCount) ? object.rowCount : null,
+      },
+    ];
+  });
 }
 
 function parseChange(value: unknown): FileChange | null {

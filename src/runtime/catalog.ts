@@ -103,6 +103,27 @@ export function createCatalog(): Map<RuntimeId, CatalogEntry> {
       () => import('./engines/python'),
       PACKAGES_URL,
     ),
+    define(
+      {
+        id: 'sql',
+        name: 'SQL',
+        engine: 'SQLite 3.54 on WebAssembly (sql.js)',
+        extensions: ['.sql'],
+        languageIds: ['sql'],
+        command: 'sql',
+        stdin: 'none',
+        repl: false,
+        packages: false,
+        debugger: false,
+        limitations: [
+          'This is SQLite. Scripts for MySQL or PostgreSQL may need changes.',
+          'A database can hold 64 MB. It is saved when a script ends, so stopping one undoes everything it did.',
+          'ATTACH can’t open other files of the project, and there are no extensions such as FTS5.',
+        ],
+      },
+      files('sqlite.wasm'),
+      () => import('./engines/sql'),
+    ),
   ];
   return new Map(entries.map((entry) => [entry.descriptor.id, entry]));
 }

@@ -5,6 +5,7 @@ import { createCatalog, type CatalogEntry } from './catalog';
 import type { EngineServices } from './engine';
 import { Run } from './run';
 import { Sandbox } from './sandbox';
+import { SqlDatabase, type AskSqlite } from './sql-database';
 import type {
   RunHandle,
   RunRequest,
@@ -12,7 +13,6 @@ import type {
   RuntimeId,
   RuntimeManager,
   RuntimeStatus,
-  SqlSession,
 } from './types';
 
 /** Runs are short; showing every downloaded chunk would only cost time. */
@@ -25,19 +25,21 @@ export class DuckRuntimeManager implements RuntimeManager {
   readonly #runs = new Map<string, Run>();
   readonly #statuses = new Map<RuntimeId, RuntimeStatus>();
   readonly #listeners = new Set<(status: RuntimeStatus) => void>();
-  readonly #services: EngineServices;
+  /** SQLite is only loaded when someone asks the database something. */
+  readonly sql = new SqlDatabase((async (image, task) => {
+    const { askWith } = await import('./engines/sql');
+    return askWith(this.#services)(image, task as never);
+  }) as AskSqlite);
+  readonly #services: EngineServices = {
+    store: this.#store,
+    sandbox: this.#sandbox,
+    database: this.sql,
+    loading: (run) => this.#loadOptions(run),
+  };
   #authorize: (request: RunRequest) => Promise<boolean> = () => Promise.resolve(true);
   #nextRun = 1;
 
-  readonly sql: SqlSession;
-
-  constructor(createSql: (services: EngineServices) => SqlSession) {
-    this.#services = {
-      store: this.#store,
-      sandbox: this.#sandbox,
-      loading: (run) => this.#loadOptions(run),
-    };
-    this.sql = createSql(this.#services);
+  constructor() {
     for (const id of this.#catalog.keys()) this.#statuses.set(id, { id, state: 'not-loaded', cached: false });
     void this.#dropOldFiles().then(() => this.#checkCache());
   }
@@ -128,6 +130,7 @@ export class DuckRuntimeManager implements RuntimeManager {
   reset(): void {
     this.stopAll();
     this.#sandbox.reset();
+    this.sql.close();
     for (const { id, state } of [...this.#statuses.values()]) {
       if (state !== 'not-loaded') this.#update(id, { state: 'not-loaded' });
     }

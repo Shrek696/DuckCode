@@ -15,6 +15,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
  */
 const PACKAGES: Record<string, Record<string, string>> = {
   'esbuild-wasm': { 'esbuild.wasm': 'esbuild.wasm' },
+  'sql.js': { 'sqlite.wasm': 'dist/sql-wasm-browser.wasm' },
   pyodide: {
     'pyodide.asm.wasm': 'pyodide.asm.wasm',
     'pyodide.asm.mjs': 'pyodide.asm.mjs',

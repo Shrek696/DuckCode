@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import type { PythonPackage } from '../../../src/runtime/engines/python-packages';
 
 vi.mock('virtual:runtime-assets', () => ({ default: { 'pyodide-lock.json': { url: 'x', bytes: 1, sha256: '' } } }));
 vi.stubGlobal('document', { baseURI: 'http://localhost/' });
@@ -8,7 +9,7 @@ const { canonicalName } = await import('../../../src/runtime/python-names');
 
 interface Lock {
   info: Record<string, string>;
-  packages: Record<string, { name: string; version: string; depends: string[]; imports: string[]; sha256: string; file_name: string }>;
+  packages: Record<string, PythonPackage>;
 }
 const read = (path: string): Lock => JSON.parse(readFileSync(path, 'utf8')) as Lock;
 const pinned = read('build/pyodide-packages.json');

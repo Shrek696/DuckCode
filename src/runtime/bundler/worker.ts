@@ -1,6 +1,7 @@
 import { build, initialize, transform, type Loader, type Message, type Plugin } from 'esbuild-wasm/esm/browser.js';
 import type { Diagnostic } from '../../shared/types';
 import { extname } from '../../vfs/paths';
+import { excerpt } from '../excerpt';
 import type {
   BundlerCall,
   BundlerMessage,
@@ -174,16 +175,7 @@ function describe(message: Message, fallbackPath: string): string {
   const { location } = message;
   if (!location) return `${fallbackPath}: error: ${message.text}`;
   const { path, line, column, endColumn } = toDiagnostic(message, 'error', fallbackPath);
-  const gutter = String(line);
-  const text = location.lineText.slice(0, 200);
-  // Tabs keep their width in the marker line, so the marker stays in place.
-  const lead = text.slice(0, column - 1).replace(/[^\t]/g, ' ');
-  const marker = '~'.repeat(Math.max(1, Math.min(endColumn! - column, text.length - column + 1)));
-  return [
-    `${path}:${line}:${column}: error: ${message.text}`,
-    `  ${gutter} | ${text}`,
-    `  ${' '.repeat(gutter.length)} | ${lead}${marker}`,
-  ].join('\n');
+  return excerpt(`${path}:${line}:${column}`, message.text, { line, column, endColumn: endColumn! }, location.lineText);
 }
 
 function pathOf(file: string): string {
