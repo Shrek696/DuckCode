@@ -13,6 +13,7 @@ import { messageOf } from '../app/files';
 import { useFiles, useProject } from '../app/project';
 import { findPages } from '../app/run-target';
 import { plural } from '../app/text';
+import { Waterline } from '../brand/Waterline';
 import { Button, IconButton } from '../ui/Button';
 import { FileIcon } from '../ui/FileIcon';
 import { Icon, type IconName } from '../ui/Icon';
@@ -64,6 +65,13 @@ export function PreviewPane() {
   }, []);
 
   const waiting = state === 'idle' || state === 'stopped';
+  // The first page of a session takes a moment. A reload keeps the old page on
+  // screen instead of flashing.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (state === 'ready') setShown(true);
+    else if (waiting) setShown(false);
+  }, [state, waiting]);
   const problems = messages.filter((message) => message.level === 'error').length;
 
   return (
@@ -163,6 +171,13 @@ export function PreviewPane() {
             </EmptyState>
           )
         ) : null}
+        {state === 'loading' && !shown && (
+          <div className={styles.loading} role="status" aria-label="The page is loading">
+            <div>
+              <Waterline active />
+            </div>
+          </div>
+        )}
         {state === 'unresponsive' && (
           <div className={styles.notice} role="alert">
             <p>
