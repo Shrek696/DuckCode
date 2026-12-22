@@ -94,7 +94,7 @@ export function createCatalog(): Map<RuntimeId, CatalogEntry> {
         packages: true,
         debugger: false,
         limitations: [
-          'Packages come from the Pyodide collection, about 300 of them. Others can’t be installed.',
+          'Packages come from the Pyodide collection, about 290 of them. Others can’t be installed.',
           'No threads, no subprocesses, no desktop windows such as tkinter or turtle.',
           'Inside Python the project is at /project.',
         ],
