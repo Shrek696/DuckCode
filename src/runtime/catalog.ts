@@ -92,7 +92,7 @@ export function createCatalog(): Map<RuntimeId, CatalogEntry> {
         stdin: canPause ? 'live' : 'upfront',
         repl: canPause,
         packages: true,
-        debugger: false,
+        debugger: canPause,
         limitations: [
           'Packages come from the Pyodide collection, about 290 of them. Others can’t be installed.',
           'No threads, no subprocesses, no desktop windows such as tkinter or turtle.',

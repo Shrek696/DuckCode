@@ -1,3 +1,4 @@
+import type { Breakpoint, DebugFrame, DebugPause } from '../../../runtime/types';
 import type { FileSnapshot } from '../../../shared/types';
 import { ProjectFiles, ROOT, type EmscriptenFs } from '../emscripten-files';
 import { describe, serveEngine, type BaseConfig, type Program } from '../kernel';
@@ -13,13 +14,26 @@ export interface PythonConfig extends BaseConfig {
   cwd: string;
   files: FileSnapshot;
   network: boolean;
+  debug: DebugOptions | null;
+}
+
+export interface DebugOptions {
+  breakpoints: Breakpoint[];
+  stopOnEntry: boolean;
+}
+
+/** What the debugger is asked to do. Those without an id expect no answer. */
+interface DebugCommand {
+  id?: number;
+  name: string;
+  params?: unknown;
 }
 
 /** The Python side, duckcode.py. */
 interface Harness {
   prepare(host: object, argv: string[], folder: string): void;
   find_packages(source: string | Uint8Array, filename: string, folder: string): string[];
-  run: PromisingFunction<[source: string, filename: string, isFile: boolean]>;
+  run: PromisingFunction<[source: string, filename: string, isFile: boolean, debug?: DebugOptions]>;
   interact: PromisingFunction<[]>;
   finish_tasks(): Promise<void>;
 }
@@ -45,7 +59,7 @@ serveEngine<PythonConfig>({
   },
 
   async run(program, config) {
-    const { entry, code, cwd, files, args } = config;
+    const { entry, code, cwd, files, args, debug } = config;
     connectStreams(program);
     const project = new ProjectFiles(
       python.FS as unknown as EmscriptenFs,
@@ -71,7 +85,7 @@ serveEngine<PythonConfig>({
       const packages = harness.find_packages(source, filename, folder || ROOT + cwd);
       if (packages.length > 0) await install(packages);
       run = async () => {
-        if (canPause) return harness.run.callPromising(source, filename, entry !== null);
+        if (canPause) return harness.run.callPromising(source, filename, entry !== null, ...(debug ? [debug] : []));
         const exitCode = harness.run(source, filename, entry !== null);
         await harness.finish_tasks();
         return exitCode;
@@ -107,6 +121,7 @@ function hostFunctions(
   // Python sees undefined as None and null as something else entirely.
   const lineOrEnd = (line: string | null | undefined): string | undefined => (line === null ? '' : line);
   return {
+    ...debugFunctions(program),
     network: config.network,
     interactive: () => config.interactive,
     takeLine: () => lineOrEnd(program.stdin.takeLine()),
@@ -130,6 +145,72 @@ function hostFunctions(
           source: 'Python',
         },
       });
+    },
+  };
+}
+
+/** The debugger waits here for commands while the program is paused. */
+function debugFunctions(program: Program): object {
+  const queue: DebugCommand[] = [];
+  const answers = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
+  let isPaused = false;
+  let changedBreakpoints: Breakpoint[] | undefined;
+  const waitingTasks: (() => void)[] = [];
+  let nextId = 1;
+  let wake: ((command: DebugCommand) => void) | null = null;
+
+  const send = (command: DebugCommand): void => {
+    if (!isPaused) return;
+    if (!wake) return void queue.push(command);
+    wake(command);
+    wake = null;
+  };
+  const ask = (name: string) => (params: unknown) =>
+    new Promise((resolve, reject) => {
+      if (!isPaused) return reject(new Error('The program is not paused.'));
+      const id = nextId++;
+      answers.set(id, { resolve, reject });
+      send({ id, name, params });
+    });
+
+  for (const name of ['resume', 'stepOver', 'stepInto', 'stepOut']) program.answer(name, () => send({ name }));
+  for (const name of ['scopes', 'children', 'evaluate']) program.answer(name, ask(name));
+  program.answer('breakpoints', (breakpoints: Breakpoint[]) => {
+    if (isPaused) send({ name: 'breakpoints', params: breakpoints });
+    // Python picks them up itself, on the stack where the program is.
+    else changedBreakpoints = breakpoints;
+  });
+
+  return {
+    paused(reason: DebugPause['reason'], message: string | undefined, frames: DebugFrame[]) {
+      isPaused = true;
+      program.emit({ type: 'paused', pause: { reason, ...(message !== undefined && { message }), frames } });
+    },
+    resumed() {
+      isPaused = false;
+      queue.length = 0;
+      for (const { reject } of answers.values()) reject(new Error('The program goes on.'));
+      answers.clear();
+      program.emit({ type: 'resumed' });
+      for (const goOn of waitingTasks.splice(0)) goOn();
+    },
+    untilResumed: () => new Promise<void>((resolve) => waitingTasks.push(resolve)),
+    takeBreakpoints() {
+      const breakpoints = changedBreakpoints;
+      changedBreakpoints = undefined;
+      return breakpoints;
+    },
+    nextCommand: () =>
+      new Promise<DebugCommand>((resolve) => {
+        const next = queue.shift();
+        if (next) resolve(next);
+        else wake = resolve;
+      }),
+    answer(id: number, ok: boolean, value: unknown) {
+      const waiter = answers.get(id);
+      answers.delete(id);
+      if (ok) waiter?.resolve(value);
+      else waiter?.reject(new Error(String(value)));
     },
   };
 }

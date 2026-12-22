@@ -1,5 +1,5 @@
 import type { Diagnostic, FileChange, SourceLocation } from '../shared/types';
-import type { DebugFrame, DebugPause, ResultTable, RunEvent, SqlObject, SqlValue } from '../runtime/types';
+import type { DebugFrame, DebugPause, DebugVariable, ResultTable, RunEvent, SqlObject, SqlValue } from '../runtime/types';
 import { FS_LIMITS } from '../vfs/types';
 import { sanitizeUntrustedPath } from '../vfs/paths';
 import type { HostEvent, ProgramMessage } from './protocol';
@@ -23,6 +23,7 @@ export const MESSAGE_LIMITS = {
   imagePixels: 64_000_000,
   changes: FS_LIMITS.maxFiles,
   frames: 500,
+  variables: 5_000,
 } as const;
 
 type Fields = Record<string, unknown>;
@@ -244,6 +245,28 @@ function parsePause(value: unknown): DebugPause | null {
     reason,
     ...(typeof value.message === 'string' && { message: value.message.slice(0, MESSAGE_LIMITS.messageChars) }),
     frames: frames as DebugFrame[],
+  };
+}
+
+export function parseScopes(value: unknown): { name: string; variables: DebugVariable[] }[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 10).flatMap((scope: unknown) =>
+    isRecord(scope) ? [{ name: line(scope.name), variables: parseVariables(scope.variables) }] : [],
+  );
+}
+
+export function parseVariables(value: unknown): DebugVariable[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MESSAGE_LIMITS.variables).flatMap((item: unknown) => parseVariable(item) ?? []);
+}
+
+export function parseVariable(value: unknown): DebugVariable | null {
+  if (!isRecord(value) || typeof value.name !== 'string') return null;
+  return {
+    name: line(value.name),
+    type: line(value.type),
+    value: line(value.value),
+    ...(isCount(value.ref) && { ref: value.ref }),
   };
 }
 

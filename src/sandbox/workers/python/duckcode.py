@@ -36,9 +36,17 @@ ROOT = "/project"
 
 # The JavaScript side, see hostFunctions() in worker.ts. Set by prepare().
 host = None
+# Set while a program runs in the debugger.
+debugger = None
 
 # Frames of these files are DuckCode's or Pyodide's own business.
-_INTERNAL = (__file__, "/lib/python314.zip/_pyodide/", "/lib/python314.zip/pyodide/")
+_LIBRARY = "/lib/python314.zip/"
+_INTERNAL = (
+    __file__.removesuffix(".py"),  # Also covers the debugger and the Matplotlib backend.
+    f"{_LIBRARY}_pyodide/",
+    f"{_LIBRARY}pyodide/",
+    f"{_LIBRARY}bdb.py",
+)
 
 _NO_DESKTOP = "It opens desktop windows, and a browser tab can’t. For drawings, matplotlib works here."
 _HINTS = {
@@ -99,6 +107,8 @@ def _wait_for(promise):
         return run_sync(promise)
     finally:
         asyncio._set_running_loop(loop)
+        if debugger:
+            debugger.catch_up(sys._getframe(1))
 
 
 _native_sleep = getattr(time.sleep, "__wrapped__", time.sleep)
@@ -433,7 +443,7 @@ def _finish(exit_code):
     return exit_code or late
 
 
-def run(source, filename, is_file):
+def run(source, filename, is_file, debug=None):
     namespace = _new_main(filename if is_file else None)
     if not is_file:
         # So that tracebacks can quote code that isn't in any file.
@@ -443,7 +453,21 @@ def run(source, filename, is_file):
     if can_run_sync():
         asyncio._set_running_loop(None)
         asyncio.run = _asyncio_run
-    return _finish(_guard(lambda: exec(compile(source, filename, "exec", dont_inherit=True), namespace)))
+    return _finish(_guard(lambda: _execute(compile(source, filename, "exec", dont_inherit=True), namespace, debug)))
+
+
+def _execute(code, namespace, debug):
+    global debugger
+    if debug is None:
+        exec(code, namespace)
+        return
+    from _duckcode_debugger import Debugger
+
+    debugger = Debugger(host, debug)
+    try:
+        debugger.run_program(code, namespace)
+    finally:
+        debugger = None
 
 
 async def finish_tasks():

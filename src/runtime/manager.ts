@@ -2,6 +2,7 @@ import type { Unsubscribe } from '../shared/types';
 import { extname } from '../vfs/paths';
 import { AssetStore, type LoadOptions } from './assets';
 import { createCatalog, type CatalogEntry } from './catalog';
+import { ProgramDebugger } from './debug';
 import type { EngineServices } from './engine';
 import { Run } from './run';
 import { Sandbox } from './sandbox';
@@ -61,6 +62,7 @@ export class DuckRuntimeManager implements RuntimeManager {
     const run = new Run(`run-${this.#nextRun++}`, request, (event) => {
       if (event.type === 'phase' && event.phase === 'running') this.#update(request.runtime, { state: 'ready' });
     });
+    if (request.debug && this.descriptor(request.runtime).debugger) run.debug = new ProgramDebugger(run);
     this.#runs.set(run.id, run);
     void run.done.then(() => this.#runs.delete(run.id));
     void this.#execute(run);

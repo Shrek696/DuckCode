@@ -16,6 +16,9 @@ No account, no server, no tracking.
 
 ![The DuckCode workspace with a TypeScript project, its files on the left and the terminal below the code](docs/screenshots/ide-workspace.png)
 
+Open the page, pick a template or drop in your own files, and press the yellow button:
+your program runs and its output appears below the code. That is all there is to set up.
+
 DuckCode is a static website. Your projects stay in your browser's storage, and
 programs run on your own computer, in a sandbox, with real language engines
 compiled to WebAssembly. What can't run in a browser is for editing only, and
@@ -56,12 +59,26 @@ running language can and can't do.
 
 ## Screenshots
 
+**Start.** Pick a template, open a recent project, or import a folder, a ZIP file or a GitHub repository.
+
+![The start page with recent projects and templates](docs/screenshots/welcome-screen.png)
+
+**Build a web page.** The preview on the right follows what you type.
+
+![A web page's code next to its live preview](docs/screenshots/html-css-js-live-preview.png)
+
+**Run Python.** This program reads a CSV file of the project and prints a chart in the terminal.
+
+![A Python program and its output in the terminal](docs/screenshots/python-terminal-output.png)
+
+**Ask a database.** Every SQL statement gets its own table of results.
+
+![An SQL script with its result tables](docs/screenshots/sql-query-results.png)
+
 | | |
 | --- | --- |
-| ![](docs/screenshots/welcome-screen.png) The start page with recent projects and templates | ![](docs/screenshots/html-css-js-live-preview.png) A web page and its live preview |
-| ![](docs/screenshots/python-terminal-output.png) Python reads a CSV file and prints a chart | ![](docs/screenshots/sql-query-results.png) SQL results next to the database |
-| ![](docs/screenshots/split-editor.png) Two files side by side | ![](docs/screenshots/command-palette.png) Every command in one place |
-| ![](docs/screenshots/file-explorer.png) Files and folders of a bigger project | ![](docs/screenshots/themes-and-settings.png) Four themes and all settings |
+| ![Two files side by side](docs/screenshots/split-editor.png) Two files side by side | ![The command palette](docs/screenshots/command-palette.png) Every command in one place |
+| ![The file explorer with folders](docs/screenshots/file-explorer.png) Files and folders of a bigger project | ![The settings with the four themes](docs/screenshots/themes-and-settings.png) Four themes and all settings |
 
 ## Run it yourself
 
@@ -126,6 +143,10 @@ erases them, so export what you want to keep.
 - Repositories can be imported, not pushed. Private ones can't be reached.
 - The first run of a language downloads its engine, 13 MB for Python or JavaScript and
   less than 1 MB for SQL. After that it comes from the browser's cache.
+- This is the first version. The Python debugger is new: breakpoints and stepping work in
+  Chrome and Edge, but breakpoints added while a program is paused may not be hit.
+- In the preview, `new Worker('./file.js')` and frames that show other pages of the project
+  don't work yet.
 - A project can hold 20,000 files and 512 MB, a single file 64 MB. How much fits in total
   depends on the browser.
 <!-- limits:end -->

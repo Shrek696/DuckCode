@@ -30,6 +30,11 @@ origin, with IndexedDB and everything in it. Programs live in frames with
 origin of its own that nothing else shares, so storage, cookies and the
 surrounding page are out of reach, whatever the program does.
 
+The web preview's frame also has `allow-forms` and `allow-modals`, because pages need
+`submit` events and `alert`. Its forms still can't send anything (`form-action 'none'`),
+and `base-uri` names one address that can't exist, `https://preview.invalid`, so that
+relative addresses resolve as they would on a web server.
+
 | Layer | What it does | Where |
 | --- | --- | --- |
 | Sandboxed frame | Separate origin. No popups, no downloads, no navigation of the tab | `src/sandbox/runner-frame.ts` |

@@ -2,6 +2,7 @@ import './classic';
 import { loadPyodide, type PyodideAPI, type PyodideConfig } from 'pyodide';
 import { canonicalName } from '../../../runtime/python-names';
 import type { EngineAssets } from '../../protocol';
+import debuggerPy from './debugger.py';
 import duckcodePy from './duckcode.py';
 import figuresPy from './figures.py';
 
@@ -70,6 +71,7 @@ async function load(assets: EngineAssets, options: PyodideConfig): Promise<Pyodi
 function addModules(python: PyodideAPI): void {
   const folder = python.runPython('import site; site.getsitepackages()[0]') as string;
   python.FS.writeFile(`${folder}/_duckcode.py`, duckcodePy);
+  python.FS.writeFile(`${folder}/_duckcode_debugger.py`, debuggerPy);
   python.FS.writeFile(`${folder}/_duckcode_figures.py`, figuresPy);
 }
 

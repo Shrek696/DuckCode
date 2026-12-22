@@ -68,9 +68,10 @@ export function installRequests({ resources, page, network, missing, blocked }: 
     const source = status === 200 && verb === 'GET' ? resources.rawAddress(file!) : resources.script(reasons[status], '');
     Reflect.apply(open, this, ['GET', source, async]);
     // The browser only knows blob: addresses that exist, and always answers 200.
-    const reached = (): boolean => nativeStatus.get!.call(this) !== 0;
+    const request = this as unknown as XMLHttpRequest;
+    const reached = (): boolean => nativeStatus.get!.call(request) !== 0;
     const show = (name: string, value: unknown, before: unknown): void =>
-      natives.defineProperty(this, name, { configurable: true, get: () => (reached() ? value : before) });
+      void natives.defineProperty(request, name, { configurable: true, get: () => (reached() ? value : before) });
     show('status', status, 0);
     show('statusText', reasons[status], '');
     show('responseURL', new URL(String(address), document.baseURI).href, '');

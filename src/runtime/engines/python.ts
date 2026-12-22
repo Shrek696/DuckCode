@@ -15,7 +15,7 @@ const WORKER: WorkerSpec = {
 /** CPython, compiled to WebAssembly by the Pyodide project. */
 export const engine: LanguageEngine = {
   async execute(run, { store, sandbox, loading }) {
-    const { entry, code, args = [], cwd = '/', files, network = false } = run.request;
+    const { entry, code, args = [], cwd = '/', files, network = false, debug } = run.request;
     if (code === undefined && entry !== '' && !files.files.some(({ path }) => path === entry)) {
       return { exitCode: 2, message: `${entry} doesn’t exist.` };
     }
@@ -29,6 +29,7 @@ export const engine: LanguageEngine = {
       cwd,
       files,
       network,
+      debug: run.debug && debug ? { breakpoints: debug.breakpoints, stopOnEntry: debug.stopOnEntry ?? false } : null,
     };
     return run.execute(frame, WORKER.id, config, {
       onRequest(method, params) {

@@ -4,7 +4,6 @@ import {
   compareNames,
   dirname,
   isWithin,
-  joinPath,
   resolvePath,
 } from './paths';
 import {
@@ -412,5 +411,3 @@ function toStat(node: Node): FileStat {
     binary: typeof node.content !== 'string',
   };
 }
-
-export { joinPath };
